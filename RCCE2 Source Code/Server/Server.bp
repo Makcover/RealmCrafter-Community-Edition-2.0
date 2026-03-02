@@ -192,6 +192,7 @@ For Ar.Area = Each Area
 Next
 
 ; Misc settings
+Global OfflineMode = False
 F = ReadFile("Data\Server Data\Misc.dat")
 If F = 0 Then RuntimeError("Could not open Data\Server Data\Misc.dat!")
 	StartGold = ReadInt(F)
@@ -207,6 +208,7 @@ If F = 0 Then RuntimeError("Could not open Data\Server Data\Misc.dat!")
 	ServerPort = ReadInt(F)
 	If ServerPort = 0 Then ServerPort = 25000
 	RequireMemorise = ReadByte(F)
+	If Not Eof(F) Then OfflineMode = ReadByte(F)
 CloseFile(F)
 WriteLog(MainLog, "Loaded misc options...")
 Result = LoadEnvironment()
@@ -463,7 +465,7 @@ Repeat
 
 
 	; Things to do only if the server is unlocked
-	If ServerLocked = False
+	If ServerLocked = False Or OfflineMode = True
 		; Process network messages
 		RCE_Update()
 		RCE_CreateMessages()
