@@ -1161,10 +1161,21 @@ Function UpdateNetwork()
 					If MilliSecs() - AI\LastAttack >= CombatDelay And AI\Mount = Null
 						A2.ActorInstance = RuntimeIDList(RCE_IntFromStr(M\MessageData$))
 						If A2 <> Null
-							AInstance.AreaInstance = Object.AreaInstance(AI\ServerArea)
-							If A2\RNID < 0 Or AInstance\Area\PvP = True
-								ActorAttack(AI, A2)
-								AI\AITarget = A2
+							; Anti-Cheat: Range check
+							XDist# = AI\X# - A2\X#
+							ZDist# = AI\Z# - A2\Z#
+							Dist# = (XDist# * XDist#) + (ZDist# * ZDist#)
+							MaxDist# = 200.0 ; Default max range
+							If AI\Attributes\Value[StrengthStat] > 100 Then MaxDist# = 400.0 ; Example scaling
+
+							If Dist# <= MaxDist# * MaxDist#
+								AInstance.AreaInstance = Object.AreaInstance(AI\ServerArea)
+								If A2\RNID < 0 Or AInstance\Area\PvP = True
+									ActorAttack(AI, A2)
+									AI\AITarget = A2
+								EndIf
+							Else
+								WriteLog(MainLog, "Anti-Cheat: Attack out of range by " + AI\Name$, True, False)
 							EndIf
 						EndIf
 					EndIf
@@ -1333,12 +1344,30 @@ Function UpdateNetwork()
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
-						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
-						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
-						;DistX# = Abs(NewX# - AI\OldX#)
-						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
-						;DistZ# = Abs(NewZ# - AI\OldZ#)
-						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+						; Anti-Cheat: Speed check
+						Local CurrentTime = MilliSecs()
+						Local Elapsed = CurrentTime - AI\LastMoveUpdate
+						If Elapsed > 0 And AI\LastMoveUpdate > 0 And Elapsed < 1000
+							Local MoveDistX# = NewX# - AI\X#
+							Local MoveDistZ# = NewZ# - AI\Z#
+							Local MoveDist# = Sqr(MoveDistX# * MoveDistX# + MoveDistZ# * MoveDistZ#)
+
+							Local MaxSpeed# = Float(AI\Attributes\Value[SpeedStat]) / 5.0
+							If AI\IsRunning Then MaxSpeed# = MaxSpeed# * 2.0
+
+							Local MaxAllowed# = MaxSpeed# * (Float(Elapsed) / 100.0) + 10.0 ; Tolerance
+
+							If MoveDist# > MaxAllowed#
+								WriteLog(MainLog, "Anti-Cheat: Suspicious movement by " + AI\Name$ + " (Dist: " + MoveDist# + ", Max: " + MaxAllowed# + ")", True, False)
+								; Reject extreme movements
+								If MoveDist# > MaxAllowed# * 2.0
+									NewX# = AI\X#
+									NewZ# = AI\Z#
+								EndIf
+							EndIf
+						EndIf
+						AI\LastMoveUpdate = CurrentTime
+
 						AI\X# = NewX#
 						AI\Z# = NewZ#
 						AI\OldX# = AI\X#

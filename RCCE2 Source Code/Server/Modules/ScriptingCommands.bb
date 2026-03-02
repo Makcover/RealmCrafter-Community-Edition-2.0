@@ -2687,3 +2687,17 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+
+Function BVM_GETDISTANCE2D#(X1#, Z1#, X2#, Z2#)
+	Local DX# = X1# - X2#
+	Local DZ# = Z1# - Z2#
+	Return Sqr(DX# * DX# + DZ# * DZ#)
+End Function
+
+Function BVM_ISACTORALIVE%(ActorHandle%)
+	Local AI.ActorInstance = Object.ActorInstance(ActorHandle%)
+	If AI <> Null
+		If AI\Attributes\Value[HealthStat] > 0 Then Return 1
+	EndIf
+	Return 0
+End Function
