@@ -71,6 +71,29 @@ Type ScriptInstance
 	Field Thread%
 End Type
 
+; Metadata for visual scripting foundation
+Type ScriptCommandMetadata
+	Field Name$
+	Field Description$
+	Field Category$
+	Field ParamInfo$
+	Field ReturnType$
+End Type
+
+Function RegisterCommandMetadata(Name$, Description$, Category$, ParamInfo$, ReturnType$)
+	If Name$ = ""
+		WriteLog(MainLog, "Error: Metadata registration failed - empty command name.")
+		Return 0
+	EndIf
+	Local M.ScriptCommandMetadata = New ScriptCommandMetadata
+	M\Name$ = Name$
+	M\Description$ = Description$
+	M\Category$ = Category$
+	M\ParamInfo$ = ParamInfo$
+	M\ReturnType$ = ReturnType$
+	Return Handle(M)
+End Function
+
 ; Maps a script and places it on the execution stack
 Function RunScript(SS.ScriptSource, Func$, AI.ActorInstance, AIContext.ActorInstance, Param$ = "")
 	; This function maps the module to the execution context in preperation to being run

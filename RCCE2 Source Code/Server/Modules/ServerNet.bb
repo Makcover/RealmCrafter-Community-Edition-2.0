@@ -1161,10 +1161,24 @@ Function UpdateNetwork()
 					If MilliSecs() - AI\LastAttack >= CombatDelay And AI\Mount = Null
 						A2.ActorInstance = RuntimeIDList(RCE_IntFromStr(M\MessageData$))
 						If A2 <> Null
-							AInstance.AreaInstance = Object.AreaInstance(AI\ServerArea)
-							If A2\RNID < 0 Or AInstance\Area\PvP = True
-								ActorAttack(AI, A2)
-								AI\AITarget = A2
+							; Anti-hack: Combat range check
+							XDist# = AI\X# - A2\X#
+							ZDist# = AI\Z# - A2\Z#
+							Dist# = (XDist# * XDist#) + (ZDist# * ZDist#)
+							MaxRange# = 15.0 ; Basic melee range
+							If AI\Inventory\Items[SlotI_Weapon] <> Null
+								If AI\Inventory\Items[SlotI_Weapon]\Item\WeaponType = W_Ranged
+									MaxRange# = AI\Inventory\Items[SlotI_Weapon]\Item\Range# + 10.0
+								EndIf
+							EndIf
+							If Dist# > MaxRange# * MaxRange# Then A2 = Null
+
+							If A2 <> Null
+								AInstance.AreaInstance = Object.AreaInstance(AI\ServerArea)
+								If A2\RNID < 0 Or AInstance\Area\PvP = True
+									ActorAttack(AI, A2)
+									AI\AITarget = A2
+								EndIf
 							EndIf
 						EndIf
 					EndIf
@@ -1333,12 +1347,26 @@ Function UpdateNetwork()
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
-						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
-						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
-						;DistX# = Abs(NewX# - AI\OldX#)
-						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
-						;DistZ# = Abs(NewZ# - AI\OldZ#)
-						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+						; Anti-speed hack
+						If AI\LastMoveUpdate > 0
+							DeltaTime# = Float(MilliSecs() - AI\LastMoveUpdate) / 1000.0
+							If DeltaTime# < 0.01 Then DeltaTime# = 0.01
+
+							MoveX# = NewX# - AI\OldX#
+							MoveZ# = NewZ# - AI\OldZ#
+							ActualDist# = Sqr(MoveX# * MoveX# + MoveZ# * MoveZ#)
+
+							BaseSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+							MaxSpeedPS# = BaseSpeed# * 45.0 ; approx 30 fps * 1.5 units
+							If AI\IsRunning Then MaxSpeedPS# = MaxSpeedPS# * 2.2
+
+							If ActualDist# > MaxSpeedPS# * DeltaTime# + 5.0
+								NewX# = AI\OldX#
+								NewZ# = AI\OldZ#
+							EndIf
+						EndIf
+						AI\LastMoveUpdate = MilliSecs()
+
 						AI\X# = NewX#
 						AI\Z# = NewZ#
 						AI\OldX# = AI\X#
