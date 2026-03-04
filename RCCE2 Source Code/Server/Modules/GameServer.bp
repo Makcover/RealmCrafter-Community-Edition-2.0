@@ -159,6 +159,7 @@ Function KillActor(A.ActorInstance, Killer.ActorInstance)
 	If A\RNID > 0
 		; Run script
 		ThreadScript("Death", "Main", Handle(A), Handle(Killer))
+		ThreadScript("OnDeath", "Main", Handle(A), Handle(Killer))
 
 		; Any AI actors targeting this player should stop
 		For A2.ActorInstance = Each ActorInstance
@@ -329,7 +330,7 @@ Function ActorAttack(A1.ActorInstance, A2.ActorInstance)
 
 	; Check distance is acceptable
 	CheckDist# = 7.0 + A1\Actor\Radius# + A2\Actor\Radius#
-	If Dist# > CheckDist# * CheckDist# Then Return False
+	If Dist# > CheckDist# * CheckDist# + 1.0 Then Return False ; 1.0 margin for latency
 
 	; Store time of attack
 	A1\LastAttack = MilliSecs()

@@ -1,6 +1,20 @@
 ; Realm Crafter BVM Scripting command module by William "Mr.Bill" Steelhammer
 ; Most commands ported from Rob William' Scrpting Mosule
 
+Function RegisterAllCommandMetadata()
+	RegisterCommandMetadata("ACTOR", "Returns the actor instance that is executing the script", "Actor", "None")
+	RegisterCommandMetadata("CONTEXTACTOR", "Returns the secondary actor instance involved in the script event", "Actor", "None")
+	RegisterCommandMetadata("GIVEITEM", "Gives an item to an actor", "Inventory", "ActorHandle:Int, ItemName:String, Amount:Int")
+	RegisterCommandMetadata("HASITEM", "Checks if an actor has an item", "Inventory", "ActorHandle:Int, ItemName:String, Amount:Int")
+	RegisterCommandMetadata("WARP", "Teleports an actor to a different zone and portal", "Movement", "ActorHandle:Int, ZoneName:String, PortalName:String, Instance:Int")
+	RegisterCommandMetadata("OUTPUT", "Sends a chat message to a player", "Communication", "ActorHandle:Int, Message:String, Red:Int, Green:Int, Blue:Int")
+	RegisterCommandMetadata("KILLACTOR", "Kills an actor", "Combat", "ActorHandle:Int, KillerHandle:Int")
+	RegisterCommandMetadata("SPAWN", "Spawns a new AI actor in a zone", "Actor", "ActorID:Int, ZoneName:String, X:Float, Y:Float, Z:Float, Script:String, DeathScript:String, Instance:Int")
+	RegisterCommandMetadata("SETATTRIBUTE", "Sets the value of an actor attribute", "Stats", "ActorHandle:Int, AttributeName:String, Value:Int")
+	RegisterCommandMetadata("ATTRIBUTE", "Returns the value of an actor attribute", "Stats", "ActorHandle:Int, AttributeName:String")
+	RegisterCommandMetadata("PLAYSOUND", "Plays a sound for an actor or everyone in the zone", "Audio", "ActorHandle:Int, SoundID:Int, Global:Bool")
+End Function
+
 Function BVM_ACTOR%()
 	SI.ScriptInstance = Object.ScriptInstance(hSI%)
 	If SI <> Null

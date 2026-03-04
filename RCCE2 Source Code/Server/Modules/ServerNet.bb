@@ -1333,12 +1333,28 @@ Function UpdateNetwork()
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
-						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
-						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
-						;DistX# = Abs(NewX# - AI\OldX#)
-						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
-						;DistZ# = Abs(NewZ# - AI\OldZ#)
-						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+						; Anti-speed hack check
+						T = MilliSecs()
+						TimeDiff = T - AI\LastMoveUpdate
+						If TimeDiff > 0 And AI\LastMoveUpdate > 0
+							; Calculate speed (base speed * running multiplier)
+							MaxSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+							If AI\IsRunning Then MaxSpeed# = MaxSpeed# * 2.1 ; Allow a small margin
+
+							MaxDist# = MaxSpeed# * (Float(TimeDiff) / 33.3) ; 33.3ms per standard world update
+
+							XDist# = NewX# - AI\X#
+							ZDist# = NewZ# - AI\Z#
+							Dist# = Sqr#(XDist# * XDist# + ZDist# * ZDist#)
+
+							; If moving too fast, reset to old position or cap movement
+							If Dist# > MaxDist# + 2.0 ; 2.0 margin for latency/collisions
+								NewX# = AI\X# + (XDist# / Dist#) * MaxDist#
+								NewZ# = AI\Z# + (ZDist# / Dist#) * MaxDist#
+							EndIf
+						EndIf
+						AI\LastMoveUpdate = T
+
 						AI\X# = NewX#
 						AI\Z# = NewZ#
 						AI\OldX# = AI\X#
@@ -1525,6 +1541,7 @@ Function UpdateNetwork()
 								SetArea(A\Character[Number], Ar, 0, -1, -1, A\Character[Number]\X#, A\Character[Number]\Y#, A\Character[Number]\Z#)
 								; Run login script
 								ThreadScript("Login", "Main", Handle(A\Character[Number]), 0)
+								ThreadScript("OnLogin", "Main", Handle(A\Character[Number]), 0)
 								; Send action bar data, runtime ID and XP bar level
 								Pa$ = ""
 								For i = 0 To 35
