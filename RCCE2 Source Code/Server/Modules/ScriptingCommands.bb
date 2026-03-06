@@ -2687,3 +2687,24 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script: " + Param1$, True, True)
+End Function
+
+Function RegisterAllCommandMetadata()
+	RegisterCommandMetadata("GiveItem", "Gives an item to an actor", "Actor:Handle,ItemName:String,Amount:Int", "None")
+	RegisterCommandMetadata("Warp", "Warps an actor to a zone", "Actor:Handle,Zone:String,Portal:String,Instance:Int", "None")
+	RegisterCommandMetadata("KillActor", "Kills an actor", "Target:Handle,Killer:Handle", "None")
+	RegisterCommandMetadata("Output", "Sends a chat message to a player", "Player:Handle,Message:String,R:Int,G:Int,B:Int", "None")
+	RegisterCommandMetadata("SetAttribute", "Sets an actor's attribute", "Actor:Handle,Attribute:String,Value:Int", "None")
+	RegisterCommandMetadata("GetAttribute", "Gets an actor's attribute", "Actor:Handle,Attribute:String", "Int")
+	RegisterCommandMetadata("ActorX", "Gets actor X position", "Actor:Handle", "Float")
+	RegisterCommandMetadata("ActorY", "Gets actor Y position", "Actor:Handle", "Float")
+	RegisterCommandMetadata("ActorZ", "Gets actor Z position", "Actor:Handle", "Float")
+	RegisterCommandMetadata("Spawn", "Spawns an AI actor", "ID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int", "Handle")
+End Function
