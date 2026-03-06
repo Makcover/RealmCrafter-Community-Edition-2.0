@@ -8,6 +8,22 @@ Include "Modules\briskvm.bb"
 Include "Modules\RC_Standard_invoker.bb"
 Include "Modules\ScriptingCommands.bb"
 
+; Script Command Metadata for Visual Scripting Support -----------------------------
+Type ScriptCommandMetadata
+	Field Name$
+	Field Description$
+	Field Parameters$ ; Formatted as "Name:Type,Name:Type"
+	Field ReturnType$
+End Type
+
+Function RegisterCommandMetadata(Name$, Description$, Parameters$, ReturnType$)
+	M.ScriptCommandMetadata = New ScriptCommandMetadata
+	M\Name = Name
+	M\Description = Description
+	M\Parameters = Parameters
+	M\ReturnType = ReturnType
+End Function
+
 ;-BVM Globals-----------------------------------------------------------------------
 Global hSI% = 0												;Current ScriptInstance handle
 Global ScriptTimeout% = 1									;Timeout period for scripts in milliseconds
