@@ -1333,29 +1333,61 @@ Function UpdateNetwork()
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
-						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
-						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
-						;DistX# = Abs(NewX# - AI\OldX#)
-						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
-						;DistZ# = Abs(NewZ# - AI\OldZ#)
-						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
-						AI\X# = NewX#
-						AI\Z# = NewZ#
-						AI\OldX# = AI\X#
-						AI\OldZ# = AI\Z#
+						; Anti-cheat: validate speed
+						ValidMove = True
+						If AI\LastMoveUpdate > 0
+							TimeDiff# = Float#(MilliSecs() - AI\LastMoveUpdate) / 1000.0
+							If TimeDiff# > 0.0
+								; Max speed calculation (same as UpdateActorInstances)
+								If AI\Mount = Null
+									BaseSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+								Else
+									BaseSpeed# = 1.5 * (Float#(AI\Mount\Attributes\Value[SpeedStat]) / Float#(AI\Mount\Attributes\Maximum[SpeedStat]))
+								EndIf
+								If AI\WalkingBackward = True Then BaseSpeed# = BaseSpeed# / 2.0
+								If AI\IsRunning = True Then BaseSpeed# = BaseSpeed# * 2.0
 
-						; Move mount to same position if the player is riding one
-						If AI\Mount <> Null
-							AI\Mount\X# = AI\X#
-							AI\Mount\Y# = AI\Y#
-							AI\Mount\Z# = AI\Z#
-							AI\Mount\OldX# = AI\X#
-							AI\Mount\OldZ# = AI\Z#
-							AI\Mount\DestX# = AI\DestX#
-							AI\Mount\DestZ# = AI\DestZ#
-							AI\Mount\IsRunning = AI\IsRunning
-							AI\Mount\WalkingBackward = AI\WalkingBackward
+								MaxDist# = (BaseSpeed# * 30.0 * TimeDiff#) + 2.0 ; Allow some buffer for latency
+
+								MoveX# = NewX# - AI\X#
+								MoveZ# = NewZ# - AI\Z#
+								MoveDist# = Sqr#(MoveX# * MoveX# + MoveZ# * MoveZ#)
+
+								If MoveDist# > MaxDist#
+									; Speed cheat detected, reset position
+									Pa$ = RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\X#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\Z#) + RCE_StrFromInt$(1, 1)
+									RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+									ValidMove = False
+								EndIf
 							EndIf
+						EndIf
+						AI\LastMoveUpdate = MilliSecs()
+
+						If ValidMove = True
+							; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
+							; Cannot just replace values because client could then lie about the values for an easy speed cheat!
+							;DistX# = Abs(NewX# - AI\OldX#)
+							;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
+							;DistZ# = Abs(NewZ# - AI\OldZ#)
+							;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+							AI\X# = NewX#
+							AI\Z# = NewZ#
+							AI\OldX# = AI\X#
+							AI\OldZ# = AI\Z#
+
+							; Move mount to same position if the player is riding one
+							If AI\Mount <> Null
+								AI\Mount\X# = AI\X#
+								AI\Mount\Y# = AI\Y#
+								AI\Mount\Z# = AI\Z#
+								AI\Mount\OldX# = AI\X#
+								AI\Mount\OldZ# = AI\Z#
+								AI\Mount\DestX# = AI\DestX#
+								AI\Mount\DestZ# = AI\DestZ#
+								AI\Mount\IsRunning = AI\IsRunning
+								AI\Mount\WalkingBackward = AI\WalkingBackward
+							EndIf
+						EndIf
 						EndIf
 					EndIf
 				EndIf
