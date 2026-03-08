@@ -1,6 +1,17 @@
 ; Realm Crafter BVM Scripting command module by William "Mr.Bill" Steelhammer
 ; Most commands ported from Rob William' Scrpting Mosule
 
+Function InitializeScriptingMetadata()
+	RegisterCommandMetadata("Actor", "", "Returns the handle of the actor executing the script.")
+	RegisterCommandMetadata("ContextActor", "", "Returns the handle of the context actor.")
+	RegisterCommandMetadata("ActorX", "Actor:Handle", "Returns the X coordinate of the actor.")
+	RegisterCommandMetadata("ActorY", "Actor:Handle", "Returns the Y coordinate of the actor.")
+	RegisterCommandMetadata("ActorZ", "Actor:Handle", "Returns the Z coordinate of the actor.")
+	RegisterCommandMetadata("Spawn", "ID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int", "Spawns an NPC.")
+	RegisterCommandMetadata("GiveItem", "Actor:Handle,ItemName:String,Amount:Int", "Gives an item to an actor.")
+	RegisterCommandMetadata("Output", "Actor:Handle,Message:String,R:Int,G:Int,B:Int", "Sends a chat message to a player.")
+End Function
+
 Function BVM_ACTOR%()
 	SI.ScriptInstance = Object.ScriptInstance(hSI%)
 	If SI <> Null
