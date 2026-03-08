@@ -1339,6 +1339,29 @@ Function UpdateNetwork()
 						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
 						;DistZ# = Abs(NewZ# - AI\OldZ#)
 						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+						; Speed validation
+						If AI\LastMoveUpdate > 0
+							TimeDiff = MilliSecs() - AI\LastMoveUpdate
+							If TimeDiff > 0
+								MaxSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+								If AI\IsRunning Then MaxSpeed# = MaxSpeed# * 2.0
+								; Add 20% buffer for latency/jitter
+								MaxDist# = MaxSpeed# * (Float#(TimeDiff) / Float#(WorldUpdateMS)) * 1.2
+
+								XDist# = NewX# - AI\OldX#
+								ZDist# = NewZ# - AI\OldZ#
+								ActualDistSq# = XDist#*XDist# + ZDist#*ZDist#
+
+								If ActualDistSq# > MaxDist# * MaxDist# And ActualDistSq# > 4.0
+									; Possible speed hack - reset to old position or cap movement
+									ActualDist# = Sqr#(ActualDistSq#)
+									NewX# = AI\OldX# + (XDist# * (MaxDist# / ActualDist#))
+									NewZ# = AI\OldZ# + (ZDist# * (MaxDist# / ActualDist#))
+								EndIf
+							EndIf
+						EndIf
+						AI\LastMoveUpdate = MilliSecs()
+
 						AI\X# = NewX#
 						AI\Z# = NewZ#
 						AI\OldX# = AI\X#
