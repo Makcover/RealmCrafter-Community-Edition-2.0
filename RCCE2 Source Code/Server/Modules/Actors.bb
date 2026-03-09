@@ -115,6 +115,7 @@ Type ActorInstance
 	Field TradeResult$
 	Field Underwater
 	Field IgnoreUpdate
+	Field LastMoveUpdate
 	; Additional variables used when saving field in MySQL
 	; These store the integer of the first field in each table
 	Field Faction_ID
@@ -414,6 +415,7 @@ Function CreateActorInstance.ActorInstance(Actor.Actor)
 	A\LastTrigger = -1
 	A\LastPortal = -1
 	A\IgnoreUpdate = 0
+	A\LastMoveUpdate = 0
 	Return A
 
 End Function

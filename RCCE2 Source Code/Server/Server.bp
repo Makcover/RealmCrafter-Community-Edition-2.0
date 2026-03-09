@@ -238,6 +238,9 @@ Next
 ; Startup script if present
 ThreadScript("Startup", "Main", 0, 0)
 
+; Register scripting metadata for visual tools
+RegisterAllCommandMetadata()
+
 ; Unlock server if commandline argument present
 If Instr(Upper$(CommandLine$()), "-UNLOCK") > 0
 	ServerLocked = False

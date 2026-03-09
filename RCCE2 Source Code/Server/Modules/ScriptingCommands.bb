@@ -1,6 +1,26 @@
 ; Realm Crafter BVM Scripting command module by William "Mr.Bill" Steelhammer
 ; Most commands ported from Rob William' Scrpting Mosule
 
+Function RegisterAllCommandMetadata()
+	RegisterCommandMetadata("Actor", "Returns the handle of the actor executing the script.", "", "Int")
+	RegisterCommandMetadata("ContextActor", "Returns the handle of the context actor.", "", "Int")
+	RegisterCommandMetadata("GetMilliSecs", "Returns the current system time in milliseconds.", "", "Int")
+	RegisterCommandMetadata("Log", "Writes a message to the server log.", "Message:String", "")
+	RegisterCommandMetadata("SQLSafe", "Sanitizes a string for SQL queries.", "Input:String", "String")
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
 Function BVM_ACTOR%()
 	SI.ScriptInstance = Object.ScriptInstance(hSI%)
 	If SI <> Null
