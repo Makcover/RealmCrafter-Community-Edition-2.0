@@ -2367,6 +2367,10 @@ Function BVM_MYSQLQUERY$(Param1$)
 Return Result$
 End Function
 
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe(Param1$)
+End Function
+
 Function BVM_MYSQLNUMROWS%(Param1%)
 	If MySQL = True Then Result% = SQLRowCount(Param1%)
 Return Result%
@@ -2686,4 +2690,14 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+
+; Registers metadata for scripting commands to support visual editors
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("FindActor", "Name:String,Type:Int", "Int", "Finds an actor by name. Type: 1=PC, 2=NPC, 3=Both.")
+	RegisterCommandMetadata("KickPlayer", "Actor:Int", "None", "Kicks a player from the server.")
+	RegisterCommandMetadata("Spawn", "ActorID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int", "Int", "Spawns an AI actor.")
+	RegisterCommandMetadata("GiveItem", "Actor:Int,ItemName:String,Amount:Int", "None", "Gives or takes items from an actor. Use negative amount to take.")
+	RegisterCommandMetadata("Warp", "Actor:Int,Zone:String,Portal:String,Instance:Int", "None", "Warps an actor to a different zone and portal.")
+	RegisterCommandMetadata("SQLSafe", "String:String", "String", "Escapes a string for safe use in SQL queries.")
 End Function

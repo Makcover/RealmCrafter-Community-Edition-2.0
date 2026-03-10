@@ -235,6 +235,9 @@ For Actor.Actor = Each Actor
 	Actor\Radius# = Actor\Radius# * 0.05
 Next
 
+; Initialize scripting metadata
+InitScriptingMetadata()
+
 ; Startup script if present
 ThreadScript("Startup", "Main", 0, 0)
 

@@ -1333,12 +1333,31 @@ Function UpdateNetwork()
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
-						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
-						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
-						;DistX# = Abs(NewX# - AI\OldX#)
-						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
-						;DistZ# = Abs(NewZ# - AI\OldZ#)
-						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+						; Movement validation
+						Local CurrentTime = MilliSecs()
+						If AI\LastMoveUpdate > 0
+							Local Elapsed# = Float#(CurrentTime - AI\LastMoveUpdate)
+							Local MaxSpeed# = 1.5 * 30.0
+							If AI\Mount <> Null
+								MaxSpeed# = 1.5 * 30.0 * (Float#(AI\Mount\Attributes\Value[SpeedStat]) / Float#(AI\Mount\Attributes\Maximum[SpeedStat]))
+							Else
+								MaxSpeed# = 1.5 * 30.0 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+							EndIf
+							If AI\IsRunning Then MaxSpeed# = MaxSpeed# * 2.2 ; Buffer for running and latency
+
+							Local MoveX# = NewX# - AI\X#
+							Local MoveZ# = NewZ# - AI\Z#
+							Local DistSq# = (MoveX# * MoveX#) + (MoveZ# * MoveZ#)
+							Local MaxDist# = MaxSpeed# * (Elapsed# / 1000.0) + 5.0 ; 5.0 unit buffer for latency
+
+							If DistSq# > MaxDist# * MaxDist#
+								; Speed cheat detected, rubberband player
+								NewX# = AI\X#
+								NewZ# = AI\Z#
+							EndIf
+						EndIf
+						AI\LastMoveUpdate = CurrentTime
+
 						AI\X# = NewX#
 						AI\Z# = NewZ#
 						AI\OldX# = AI\X#
@@ -1521,6 +1540,7 @@ Function UpdateNetwork()
 								SetLoginStatus(A, Number)
 								A\Character[Number]\RNID = M\FromID
 								AssignRuntimeID(A\Character[Number])
+								A\Character[Number]\LastMoveUpdate = MilliSecs()
 								Ar.Area = FindArea(A\Character[Number]\Area$)
 								SetArea(A\Character[Number], Ar, 0, -1, -1, A\Character[Number]\X#, A\Character[Number]\Y#, A\Character[Number]\Z#)
 								; Run login script
