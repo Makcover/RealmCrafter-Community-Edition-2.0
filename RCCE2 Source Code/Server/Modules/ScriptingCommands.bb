@@ -2687,3 +2687,30 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "Returns the handle of the actor that is currently executing the script.", "")
+	RegisterCommandMetadata("CONTEXTACTOR", "Returns the handle of the context actor (e.g. the one being clicked on).", "")
+	RegisterCommandMetadata("FINDACTOR", "Finds an actor by name.", "Name:String,Type:Int")
+	RegisterCommandMetadata("GIVEITEM", "Gives an item to an actor.", "Actor:Int,ItemName:String,Amount:Int")
+	RegisterCommandMetadata("HASITEM", "Checks if an actor has an item.", "Actor:Int,ItemName:String,Amount:Int")
+	RegisterCommandMetadata("SPAWN", "Spawns a new AI actor.", "ActorID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int")
+	RegisterCommandMetadata("WARP", "Warps an actor to a different zone and portal.", "Actor:Int,Zone:String,Portal:String,Instance:Int")
+	RegisterCommandMetadata("SCRIPTLOG", "Writes a message to the server log.", "Message:String")
+	RegisterCommandMetadata("OUTPUT", "Sends a chat message to a player.", "Actor:Int,Message:String,R:Int,G:Int,B:Int")
+	RegisterCommandMetadata("GETMILLISECS", "Returns the current system time in milliseconds.", "")
+	RegisterCommandMetadata("LOG", "Writes a message to the server log.", "Message:String")
+	RegisterCommandMetadata("SQLSAFE", "Sanitizes a string for SQL queries.", "S:String")
+End Function
