@@ -2687,3 +2687,28 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+
+Function BVM_SQLSafe$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "BVM Log: " + Param1$)
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "Returns the handle of the current actor.", "", "int")
+	RegisterCommandMetadata("CONTEXTACTOR", "Returns the handle of the context actor.", "", "int")
+	RegisterCommandMetadata("MOVEACTOR", "Moves an actor to a new position.", "ActorHandle:int,X:float,Y:float,Z:float", "void")
+	RegisterCommandMetadata("ANIMATEACTOR", "Plays an animation on an actor.", "ActorHandle:int,Animation:string,Speed:float,Loop:int", "void")
+	RegisterCommandMetadata("PLAYSOUND", "Plays a sound.", "ActorHandle:int,SoundID:int,Broadcast:int", "void")
+	RegisterCommandMetadata("GIVEITEM", "Gives an item to an actor.", "ActorHandle:int,ItemName:string,Amount:int", "void")
+	RegisterCommandMetadata("OUTPUT", "Sends a message to an actor.", "ActorHandle:int,Message:string", "void")
+	RegisterCommandMetadata("SQLSAFE", "Sanitizes a string for SQL queries.", "Input:string", "string")
+	RegisterCommandMetadata("GETMILLISECS", "Returns current system time in milliseconds.", "", "int")
+	RegisterCommandMetadata("LOG", "Writes a message to the server log.", "Message:string", "void")
+End Function
