@@ -582,6 +582,7 @@ Function UpdateNetwork()
 				AI.ActorInstance = FindActorInstanceFromRNID(M\FromID)
 				If AI <> Null
 					AI\IgnoreUpdate = 0
+					AI\LastMoveUpdate = MilliSecs()
 				EndIf
 			
 			; Client has completed zoning for a player
@@ -589,6 +590,7 @@ Function UpdateNetwork()
 				AI.ActorInstance = FindActorInstanceFromRNID(M\FromID)
 				If AI <> Null
 					AI\IgnoreUpdate = 0
+					AI\LastMoveUpdate = MilliSecs()
 				EndIf
 
 			; Scenery item selected {##}
@@ -1321,24 +1323,51 @@ Function UpdateNetwork()
 					If AI\IgnoreUpdate = 0
 					; Player cannot move himself if he is a mount
 					If AI\Rider = Null
-						AI\DestX#    = RCE_FloatFromStr#(Mid$(M\MessageData$, 1, 4))
-						AI\DestZ#    = RCE_FloatFromStr#(Mid$(M\MessageData$, 5, 4))
-						AI\Y#        = RCE_FloatFromStr#(Mid$(M\MessageData$, 9, 4))
-						NewX#        = RCE_FloatFromStr#(Mid$(M\MessageData$, 13, 4))
-						NewZ#        = RCE_FloatFromStr#(Mid$(M\MessageData$, 17, 4))
-						AI\IsRunning = RCE_IntFromStr(Mid$(M\MessageData$, 21, 1))
-						AI\WalkingBackward = RCE_IntFromStr(Mid$(M\MessageData$, 22, 1))
+						DestX#    = RCE_FloatFromStr#(Mid$(M\MessageData$, 1, 4))
+						DestZ#    = RCE_FloatFromStr#(Mid$(M\MessageData$, 5, 4))
+						NewY#     = RCE_FloatFromStr#(Mid$(M\MessageData$, 9, 4))
+						NewX#     = RCE_FloatFromStr#(Mid$(M\MessageData$, 13, 4))
+						NewZ#     = RCE_FloatFromStr#(Mid$(M\MessageData$, 17, 4))
+						IsRunning = RCE_IntFromStr(Mid$(M\MessageData$, 21, 1))
+						WalkingBackward = RCE_IntFromStr(Mid$(M\MessageData$, 22, 1))
 
+						; Anti-cheat: Speed validation
+						TimeDelta = MilliSecs() - AI\LastMoveUpdate
+						If AI\LastMoveUpdate > 0 And TimeDelta > 0
+							; Calculate max allowed speed
+							If AI\Mount = Null
+								BaseSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+							Else
+								BaseSpeed# = 1.5 * (Float#(AI\Mount\Attributes\Value[SpeedStat]) / Float#(AI\Mount\Attributes\Maximum[SpeedStat]))
+							EndIf
+							If IsRunning = True Then BaseSpeed# = BaseSpeed# * 2.0
+
+							MaxDist# = BaseSpeed# * (Float#(TimeDelta) / Float#(WorldUpdateMS)) + 5.0 ; 5.0 buffer for latency
+
+							ActualDistX# = NewX# - AI\X#
+							ActualDistZ# = NewZ# - AI\Z#
+							ActualDist# = Sqr#(ActualDistX# * ActualDistX# + ActualDistZ# * ActualDistZ#)
+
+							If ActualDist# > MaxDist#
+								; Possible speed hack, reset position
+								WriteLog(MainLog, "Anti-Cheat: " + AI\Name$ + " exceeded max speed! Dist: " + ActualDist# + " Max: " + MaxDist#)
+								Pa$ = RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\X#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\Z#) + RCE_StrFromInt$(0, 1)
+								RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+								AI\IgnoreUpdate = 1
+								Goto NextMessage
+							EndIf
+						EndIf
+						AI\LastMoveUpdate = MilliSecs()
+
+						AI\DestX# = DestX#
+						AI\DestZ# = DestZ#
+						AI\Y# = NewY#
+						AI\IsRunning = IsRunning
+						AI\WalkingBackward = WalkingBackward
 						
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
-						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
-						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
-						;DistX# = Abs(NewX# - AI\OldX#)
-						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
-						;DistZ# = Abs(NewZ# - AI\OldZ#)
-						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
 						AI\X# = NewX#
 						AI\Z# = NewZ#
 						AI\OldX# = AI\X#
@@ -1356,6 +1385,31 @@ Function UpdateNetwork()
 							AI\Mount\IsRunning = AI\IsRunning
 							AI\Mount\WalkingBackward = AI\WalkingBackward
 							EndIf
+
+						; Optimize network: only broadcast to nearby players
+						Pa$ = RCE_StrFromInt$(AI\RuntimeID, 2)
+						Pa$ = Pa$ + RCE_StrFromFloat$(AI\X#) + RCE_StrFromFloat$(AI\Z#)
+						Pa$ = Pa$ + RCE_StrFromInt$(AI\IsRunning, 1) + RCE_StrFromInt$(AI\WalkingBackward, 1)
+						Pa$ = Pa$ + RCE_StrFromFloat$(AI\DestX#) + RCE_StrFromFloat$(AI\DestZ#)
+						If AI\Mount <> Null
+							Pa$ = Pa$ + RCE_StrFromInt$(AI\Mount\RuntimeID, 2)
+						Else
+							Pa$ = Pa$ + RCE_StrFromInt$(0, 2)
+						EndIf
+						If EnergyStat > -1 Then Pa$ = Pa$ + RCE_StrFromInt$(AI\Attributes\Value[EnergyStat], 2)
+
+						AInstance.AreaInstance = Object.AreaInstance(AI\ServerArea)
+						A2.ActorInstance = AInstance\FirstInZone
+						While A2 <> Null
+							If A2 <> AI And A2\RNID > 0
+								DistX# = AI\X# - A2\X#
+								DistZ# = AI\Z# - A2\Z#
+								If DistX# * DistX# + DistZ# * DistZ# < UpdateDistance
+									RCE_Send(Host, A2\RNID, P_StandardUpdate, Pa$)
+								EndIf
+							EndIf
+							A2 = A2\NextInZone
+						Wend
 						EndIf
 					EndIf
 				EndIf
@@ -1522,6 +1576,7 @@ Function UpdateNetwork()
 								A\Character[Number]\RNID = M\FromID
 								AssignRuntimeID(A\Character[Number])
 								Ar.Area = FindArea(A\Character[Number]\Area$)
+								A\Character[Number]\LastMoveUpdate = MilliSecs()
 								SetArea(A\Character[Number], Ar, 0, -1, -1, A\Character[Number]\X#, A\Character[Number]\Y#, A\Character[Number]\Z#)
 								; Run login script
 								ThreadScript("Login", "Main", Handle(A\Character[Number]), 0)
@@ -2012,6 +2067,7 @@ Function UpdateNetwork()
 									A\ActionBar[FreeSlot] = New ActionBarData
 									A\Character[FreeSlot] = CreateActorInstance(ActorList(ActorID))
 									A\Character[FreeSlot]\Account = Handle(A)
+								A\Character[FreeSlot]\LastMoveUpdate = MilliSecs()
 									C.ActorInstance = A\Character[FreeSlot]
 									C\Gender = RCE_IntFromStr(Mid$(M\MessageData$, Offset + 2, 1))
 									C\FaceTex = RCE_IntFromStr(Mid$(M\MessageData$, Offset + 3, 1))
@@ -2136,6 +2192,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 
