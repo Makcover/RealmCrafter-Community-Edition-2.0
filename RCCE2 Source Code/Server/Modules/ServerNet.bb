@@ -1329,7 +1329,34 @@ Function UpdateNetwork()
 						AI\IsRunning = RCE_IntFromStr(Mid$(M\MessageData$, 21, 1))
 						AI\WalkingBackward = RCE_IntFromStr(Mid$(M\MessageData$, 22, 1))
 
-						
+						; Movement Anti-Cheat
+						; Calculate elapsed time since last update
+						TimeElapsed# = Float#(MilliSecs() - AI\LastMoveUpdate) / 1000.0
+						If TimeElapsed# > 0.0 And AI\LastMoveUpdate > 0
+							; Calculate distance moved
+							XDiff# = NewX# - AI\X#
+							ZDiff# = NewZ# - AI\Z#
+							MoveDist# = Sqr#(XDiff# * XDiff# + ZDiff# * ZDiff#)
+
+							; Calculate max allowed speed
+							; Base speed is 1.5 times the speed attribute ratio
+							MaxSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+							If AI\IsRunning Then MaxSpeed# = MaxSpeed# * 2.0
+
+							; Maximum allowed distance for this time interval (including 5.0 unit buffer for latency)
+							MaxDist# = (MaxSpeed# * TimeElapsed# * 30.0) + 5.0
+
+							; Check if player exceeded max speed
+							If MoveDist# > MaxDist#
+								; Possible speed cheat - reset to last position
+								Pa$ = RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\X#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\Z#) + RCE_StrFromInt$(1, 1)
+								RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+								AI\LastMoveUpdate = MilliSecs()
+								Goto NextMessage
+							EndIf
+						EndIf
+						AI\LastMoveUpdate = MilliSecs()
+
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
@@ -2136,6 +2163,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 
