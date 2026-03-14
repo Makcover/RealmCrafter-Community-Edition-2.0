@@ -2687,3 +2687,26 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "ActorInstance", "Returns the actor instance that called the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "ActorInstance", "Returns the targeted actor instance.")
+	RegisterCommandMetadata("SQLSAFE", "String:String", "String", "Escapes a string for use in SQL queries.")
+	RegisterCommandMetadata("GETMILLISECS", "", "Int", "Returns the number of milliseconds since the engine started.")
+	RegisterCommandMetadata("LOG", "Message:String", "None", "Writes a message to the server log.")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:ActorInstance,X:Float,Y:Float,Z:Float", "None", "Teleports an actor to a new position.")
+	RegisterCommandMetadata("GIVEITEM", "Actor:ActorInstance,ItemName:String,Amount:Int", "None", "Gives or takes items from an actor.")
+	; Add more metadata as needed for visual editors
+End Function
