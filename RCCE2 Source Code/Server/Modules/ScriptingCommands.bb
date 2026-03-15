@@ -2596,6 +2596,18 @@ Function BVM_DEQUOTE$(Param1$)
 	Return Replace$(Param1$, Chr$(34), "")
 End Function
 
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
 ;-Replace the Mod function from rcscript
 Function BVM_MOD#(Param1#, Param2#)
 	Result# = Param1 Mod Param2
@@ -2686,4 +2698,20 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "Returns the actor who is running the current script", "Int", "")
+	RegisterCommandMetadata("CONTEXTACTOR", "Returns the target actor of the current script", "Int", "")
+	RegisterCommandMetadata("GETARMOURLEVEL", "Returns the armor level of an actor", "Int", "Actor:Int")
+	RegisterCommandMetadata("GIVEGOLD", "Adds gold to an actor", "None", "Actor:Int,Amount:Int")
+	RegisterCommandMetadata("TAKEGOLD", "Removes gold from an actor", "None", "Actor:Int,Amount:Int")
+	RegisterCommandMetadata("GIVEITEM", "Gives an item to an actor", "None", "Actor:Int,ItemName:String,Amount:Int")
+	RegisterCommandMetadata("HASITEM", "Checks if an actor has an item", "Int", "Actor:Int,ItemName:String,Amount:Int")
+	RegisterCommandMetadata("LOG", "Logs a message to the server log", "None", "Message:String")
+	RegisterCommandMetadata("SQLSAFE", "Sanitizes a string for SQL queries", "String", "Input:String")
+	RegisterCommandMetadata("GETMILLISECS", "Returns the current server time in milliseconds", "Int", "")
+	RegisterCommandMetadata("WARP", "Warps an actor to a new location", "None", "Actor:Int,Zone:String,Portal:String,Instance:Int")
+	RegisterCommandMetadata("SETATTRIBUTE", "Sets an attribute for an actor", "None", "Actor:Int,Attribute:String,Value:Int")
+	RegisterCommandMetadata("GETATTRIBUTE", "Returns an attribute value for an actor", "Int", "Actor:Int,Attribute:String")
 End Function

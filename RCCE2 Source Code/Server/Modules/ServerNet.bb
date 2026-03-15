@@ -1329,7 +1329,30 @@ Function UpdateNetwork()
 						AI\IsRunning = RCE_IntFromStr(Mid$(M\MessageData$, 21, 1))
 						AI\WalkingBackward = RCE_IntFromStr(Mid$(M\MessageData$, 22, 1))
 
-						
+						; Anti-Cheat: Validate movement speed
+						If AI\LastMoveUpdate > 0
+							TimeElapsed# = (MilliSecs() - AI\LastMoveUpdate) / 1000.0
+							If TimeElapsed# > 0
+								If AI\Mount = Null
+									Speed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+								Else
+									Speed# = 1.5 * (Float#(AI\Mount\Attributes\Value[SpeedStat]) / Float#(AI\Mount\Attributes\Maximum[SpeedStat]))
+								EndIf
+								If AI\IsRunning = True Then Speed# = Speed# * 2.0
+								MaxDist# = (Speed# * TimeElapsed#) + 5.0 ; 5.0 unit buffer for latency
+
+								ActualDist# = Sqr((NewX# - AI\OldX#) * (NewX# - AI\OldX#) + (NewZ# - AI\OldZ#) * (NewZ# - AI\OldZ#))
+								If ActualDist# > MaxDist#
+									; Cheat detected or major lag - rubberband back
+									Pa$ = RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\OldX#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\OldZ#) + RCE_StrFromInt$(0, 1)
+									RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+									AI\LastMoveUpdate = MilliSecs()
+									Goto NextMessage
+								EndIf
+							EndIf
+						EndIf
+						AI\LastMoveUpdate = MilliSecs()
+
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
@@ -2136,6 +2159,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 
