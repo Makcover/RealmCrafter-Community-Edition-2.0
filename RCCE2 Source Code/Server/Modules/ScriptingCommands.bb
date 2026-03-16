@@ -2687,3 +2687,23 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Int", "Returns the handle of the actor that triggered the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Int", "Returns the handle of the secondary actor involved in the script trigger.")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Int,X:Float,Y:Float,Z:Float,Force:Int,Animate:Int", "Void", "Moves an actor to specific coordinates.")
+	RegisterCommandMetadata("GIVEITEM", "Actor:Int,ItemName:String,Amount:Int", "Void", "Gives a specific quantity of an item to an actor.")
+	RegisterCommandMetadata("NAME", "Actor:Int", "String", "Returns the name of the specified actor.")
+	RegisterCommandMetadata("SQLSAFE", "String:String", "String", "Escapes a string for safe use in SQL queries.")
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script: " + Param1$)
+End Function

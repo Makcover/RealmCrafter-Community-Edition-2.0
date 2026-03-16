@@ -1333,12 +1333,35 @@ Function UpdateNetwork()
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
-						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
-						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
-						;DistX# = Abs(NewX# - AI\OldX#)
-						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
-						;DistZ# = Abs(NewZ# - AI\OldZ#)
-						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+						; --- Anti-Cheat: Movement Validation ---
+						Local CurrentTime = MilliSecs()
+						Local TimeElapsed# = Float#(CurrentTime - AI\LastMoveUpdate) / 1000.0
+						If AI\LastMoveUpdate = 0 Then TimeElapsed# = 0.0
+
+						; Calculate maximum allowed speed
+						Local BaseSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+						If AI\WalkingBackward = True Then BaseSpeed# = BaseSpeed# / 2.0
+						If AI\IsRunning = True Then BaseSpeed# = BaseSpeed# * 2.0
+
+						Local MaxDistance# = (BaseSpeed# * TimeElapsed#) + 5.0 ; 5.0 unit buffer for latency/hills
+
+						; Calculate actual distance moved
+						Local MoveDistX# = NewX# - AI\X#
+						Local MoveDistZ# = NewZ# - AI\Z#
+						Local ActualDist# = Sqr#(MoveDistX# * MoveDistX# + MoveDistZ# * MoveDistZ#)
+
+						; If speed hack detected, rubberband and ignore update
+						If ActualDist# > MaxDistance# And TimeElapsed# > 0
+							; Reset to last known valid position
+							Pa$ = RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\X#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\Z#) + RCE_StrFromInt$(0, 1)
+							RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+							AI\LastMoveUpdate = CurrentTime
+							Goto NextMessage
+						EndIf
+
+						AI\LastMoveUpdate = CurrentTime
+						; ---------------------------------------
+
 						AI\X# = NewX#
 						AI\Z# = NewZ#
 						AI\OldX# = AI\X#
@@ -2136,6 +2159,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 
