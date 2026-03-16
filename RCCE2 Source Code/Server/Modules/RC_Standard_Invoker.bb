@@ -1690,6 +1690,14 @@ Function BVM_Invoke%(withTimeOut% = 0)
 			Case 578
 				sparam0$ = BVM_PopString()
 				BVM_PushInt(BVM_ZONEOUTDOORS(sparam0$))
+			Case 579
+				sparam0$ = BVM_PopString()
+				BVM_PushString(BVM_SQLSAFE(sparam0$))
+			Case 580
+				BVM_PushInt(BVM_GETMILLISECS())
+			Case 581
+				sparam0$ = BVM_PopString()
+				BVM_LOG(sparam0$)
 			Default 
 				BVM_SetLastError(BVM_ERR_ERROR%, "Fatal error : unknown command of id " + BVM_IntToStr(ret%) + ", the invoker seems to be out of sync with the 'rc_standard' command set")
 				BVM_ReportDebugError(BVM_GetLastErrorMsg())
