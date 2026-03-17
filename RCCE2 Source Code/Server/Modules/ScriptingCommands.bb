@@ -2687,3 +2687,28 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script: " + Param1$)
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "ActorHandle", "Returns the actor that triggered the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "ActorHandle", "Returns the context actor (e.g. the one being interacted with).")
+	RegisterCommandMetadata("FINDACTOR", "Name:String,Type:Int", "ActorHandle", "Finds an actor by name. Type 1=Player, 2=NPC, 3=Both.")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:ActorHandle,X:Float,Y:Float,Z:Float,Force:Int,Teleport:Int", "void", "Moves an actor to a specific location.")
+	RegisterCommandMetadata("SPAWN", "ActorID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int", "ActorHandle", "Spawns a new NPC in a zone.")
+	RegisterCommandMetadata("GIVEITEM", "Actor:ActorHandle,ItemName:String,Amount:Int", "void", "Gives an item to an actor. Negative amount takes the item.")
+	RegisterCommandMetadata("HASITEM", "Actor:ActorHandle,ItemName:String,Amount:Int", "Int", "Checks if an actor has a certain amount of an item.")
+	RegisterCommandMetadata("SQLSAFE", "Input:String", "String", "Sanitizes a string for use in SQL queries.")
+	RegisterCommandMetadata("GETMILLISECS", "", "Int", "Returns the current server time in milliseconds.")
+	RegisterCommandMetadata("LOG", "Message:String", "void", "Writes a message to the server log.")
+End Function
