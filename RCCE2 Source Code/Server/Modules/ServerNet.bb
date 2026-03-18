@@ -1329,7 +1329,28 @@ Function UpdateNetwork()
 						AI\IsRunning = RCE_IntFromStr(Mid$(M\MessageData$, 21, 1))
 						AI\WalkingBackward = RCE_IntFromStr(Mid$(M\MessageData$, 22, 1))
 
-						
+						; ANTI-CHEAT: Movement speed validation
+						If AI\LastMoveUpdate > 0
+							DeltaTime# = Float#(MilliSecs() - AI\LastMoveUpdate) / 1000.0
+							; Calculate max allowed distance
+							BaseSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+							If AI\IsRunning = True Then BaseSpeed# = BaseSpeed# * 2.0
+							MaxDist# = (BaseSpeed# * DeltaTime#) + 5.0 ; 5.0 buffer for latency/slopes
+
+							DistX# = NewX# - AI\X#
+							DistZ# = NewZ# - AI\Z#
+							ActualDist# = Sqr#(DistX#*DistX# + DistZ#*DistZ#)
+
+							If ActualDist# > MaxDist#
+								; Violation! Rubberband back to last known position
+								Pa$ = RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\X#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\Z#) + RCE_StrFromInt$(0, 1)
+								RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+								AI\LastMoveUpdate = MilliSecs()
+								Goto NextMessage
+							EndIf
+						EndIf
+						AI\LastMoveUpdate = MilliSecs()
+
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
@@ -2136,6 +2157,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 

@@ -105,6 +105,7 @@ Type ActorInstance
 	Field Rider.ActorInstance, Mount.ActorInstance ; Mount riding
 	Field IsRunning, LastAttack
 	Field FootstepPlayedThisCycle   ; To prevent too many footstep noises! See UpdateActorInstances() in Default Project.bb
+	Field LastMoveUpdate
 	Field ScriptGlobals$[9]
 	Field KnownSpells[999]
 	Field SpellLevels[999]
@@ -410,6 +411,7 @@ Function CreateActorInstance.ActorInstance(Actor.Actor)
 	A\Level = 1
 	A\RuntimeID = -1
 	A\LastAttack = MilliSecs()
+	A\LastMoveUpdate = MilliSecs()
 	A\SourceSP = -1
 	A\LastTrigger = -1
 	A\LastPortal = -1

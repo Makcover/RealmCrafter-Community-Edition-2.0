@@ -2367,6 +2367,10 @@ Function BVM_MYSQLQUERY$(Param1$)
 Return Result$
 End Function
 
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
 Function BVM_MYSQLNUMROWS%(Param1%)
 	If MySQL = True Then Result% = SQLRowCount(Param1%)
 Return Result%
@@ -2686,4 +2690,32 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "SCRIPT: " + Param1$)
+End Function
+
+Function RegisterCommandMetadata(Name$, Description$, Parameters$, ReturnType$)
+	Local CM.ScriptCommandMetadata = New ScriptCommandMetadata
+	CM\Name = Name
+	CM\Description = Description
+	CM\Parameters = Parameters
+	CM\ReturnType = ReturnType
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "Returns the actor who initiated the script.", "", "ActorHandle")
+	RegisterCommandMetadata("CONTEXTACTOR", "Returns the context actor (e.g., target of an action).", "", "ActorHandle")
+	RegisterCommandMetadata("FINDACTOR", "Finds an actor by name.", "Name:String,Type:Int", "ActorHandle")
+	RegisterCommandMetadata("MOVEACTOR", "Teleports an actor to coordinates.", "Actor:ActorHandle,X:Float,Y:Float,Z:Float", "Void")
+	RegisterCommandMetadata("GIVEITEM", "Gives an item to an actor.", "Actor:ActorHandle,ItemName:String,Amount:Int", "Void")
+	RegisterCommandMetadata("OUTPUT", "Sends a chat message to a player.", "Actor:ActorHandle,Message:String,R:Int,G:Int,B:Int", "Void")
+	RegisterCommandMetadata("SQLSAFE", "Escapes a string for SQL queries.", "Input:String", "String")
+	RegisterCommandMetadata("GETMILLISECS", "Returns current system time in milliseconds.", "", "Int")
+	RegisterCommandMetadata("LOG", "Writes a message to the server log.", "Message:String", "Void")
 End Function
