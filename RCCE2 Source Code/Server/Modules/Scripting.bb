@@ -36,6 +36,13 @@ Type ScriptSource
 	Field hModule%
 End Type
 
+Type ScriptCommandMetadata
+	Field Name$
+	Field Description$
+	Field Parameters$
+	Field ReturnType$
+End Type
+
 Type PausedScript
 	Field Reason% ; 1 for actor logged out, 2 for WaitKill, 3 for WaitItem, 4 for WaitSpeak
 	Field ReasonActor.ActorInstance, ReasonContextActor.ActorInstance, ReasonKillActor.Actor, ReasonItem$, ReasonAmount% ; Data for Wait... reasons
