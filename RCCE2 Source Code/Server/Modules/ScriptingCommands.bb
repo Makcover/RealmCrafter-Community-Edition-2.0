@@ -1512,6 +1512,20 @@ Function BVM_FULLTRIM$(Param1$)
 Return Result$
 End Function
 
+Function BVM_SQLSAFE$(Param1$)
+	Result$ = SQLSafe$(Param1$)
+Return Result$
+End Function
+
+Function BVM_GETMILLISECS%()
+	Result% = MilliSecs()
+Return Result%
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
 Function BVM_DELETEFILE(Param1$)
 	DeleteFile(RCScriptFiles$ + Param1$)
 End Function
@@ -2686,4 +2700,14 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "Returns the handle of the actor executing the script.", "", "Int", "Actor")
+	RegisterCommandMetadata("FINDACTOR", "Finds an actor by name.", "Name:String,Type:Int", "Int", "Actor")
+	RegisterCommandMetadata("MOVEACTOR", "Moves an actor to a specific coordinate.", "Actor:Int,X:Float,Y:Float,Z:Float,Jump:Int,Face:Int", "", "Movement")
+	RegisterCommandMetadata("SPAWN", "Spawns a new AI actor.", "ID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int", "Int", "Actor")
+	RegisterCommandMetadata("SQLSAFE", "Escapes single quotes and backslashes in a string for SQL queries.", "Input:String", "String", "Utility")
+	RegisterCommandMetadata("GETMILLISECS", "Returns the current system milliseconds.", "", "Int", "Utility")
+	RegisterCommandMetadata("LOG", "Writes a message to the server main log.", "Message:String", "", "Utility")
 End Function
