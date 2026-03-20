@@ -1165,11 +1165,11 @@ Global SC_VIEW_BORDER_SEL								= 0
 Global SKIN_ENABLED									= False
 Global SKIN_PATH$									= "skins\default\"
 
-Global FONT_WINDOW_FACE$							= "Arial"
+Global FONT_WINDOW_FACE$ = "Segoe UI"
 Global FONT_WINDOW_SIZE								= 14
-Global FONT_MENU_FACE$								= "Arial"
+Global FONT_MENU_FACE$ = "Segoe UI"
 Global FONT_MENU_SIZE								= 14
-Global FONT_GADGET_FACE$							= "Arial"
+Global FONT_GADGET_FACE$ = "Segoe UI"
 Global FONT_GADGET_SIZE								= 14
 
 Global WINDOW_BORDER								= True

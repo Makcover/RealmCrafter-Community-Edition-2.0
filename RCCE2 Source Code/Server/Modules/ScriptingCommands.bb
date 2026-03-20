@@ -2687,3 +2687,15 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "Returns the handle of the actor who called the script", "", "Int")
+	RegisterCommandMetadata("CONTEXTACTOR", "Returns the handle of the context actor", "", "Int")
+	RegisterCommandMetadata("FINDACTOR", "Finds an actor by name", "Name:String,Type:Int", "Int")
+	RegisterCommandMetadata("GIVEITEM", "Gives an item to an actor", "Actor:Int,ItemName:String,Amount:Int", "Void")
+	RegisterCommandMetadata("GIVEXP", "Gives experience points to an actor", "Actor:Int,Amount:Int,Type:Int", "Void")
+	RegisterCommandMetadata("OUTPUT", "Sends a chat message to a player", "Actor:Int,Message:String,Type:Int,R:Int,G:Int,B:Int", "Void")
+	RegisterCommandMetadata("SPAWN", "Spawns a new actor instance", "ActorID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int", "Int")
+	RegisterCommandMetadata("MOVEACTOR", "Moves an actor to a position", "Actor:Int,X:Float,Y:Float,Z:Float,Warp:Int,Update:Int", "Void")
+	RegisterCommandMetadata("ROTATEACTOR", "Rotates an actor", "Actor:Int,Yaw:Float", "Void")
+	RegisterCommandMetadata("KILLACTOR", "Kills an actor", "Actor:Int,Killer:Int", "Void")
+End Function

@@ -87,11 +87,18 @@ Function My_UpdateThreads()
 End Function
 			
 			
+; Sanitizes a string for SQL queries to prevent SQL injection
+Function SQLSafe$(S$)
+	S$ = Replace$(S$, "\", "\\")
+	S$ = Replace$(S$, "'", "''")
+	Return S$
+End Function
+
 ; Add a new account to the DB
 Function My_AddAccount(User$, Pass$, Email$)
 	
 	; Add New Account (Revision: Specifiy fieldnames - Tracers Suggstion)
-	Result = SQLQuery(hSQL,"INSERT INTO `rc_accounts` (`username`,`password`,`email`,`isdm`,`isbanned`) VALUES ('"+User$+"','"+Pass$+"','"+Email$+"','0','0')")
+	Result = SQLQuery(hSQL,"INSERT INTO `rc_accounts` (`username`,`password`,`email`,`isdm`,`isbanned`) VALUES ('"+SQLSafe$(User$)+"','"+SQLSafe$(Pass$)+"','"+SQLSafe$(Email$)+"','0','0')")
 	
 	; If the query failed, let people know
 	If Not Result Then
@@ -108,7 +115,7 @@ End Function
 Function My_AccountExists(User$)
 	
 	; Find the account
-	Result = SQLQuery(hSQL,"SELECT `account_id` FROM `rc_accounts` WHERE `username` LIKE '"+User$+"'")
+	Result = SQLQuery(hSQL,"SELECT `account_id` FROM `rc_accounts` WHERE `username` LIKE '"+SQLSafe$(User$)+"'")
 	
 	; Grab the row, and free the query
 	Row = SQLFetchRow(Result)
@@ -156,7 +163,7 @@ Function My_LoadAccount.Account(User$, Pass$, Force)
 	
 	If hSQL = 0 Then writelog(MainLog, "SQL Stream was terminated! Accounts can not be looked up.")
 	; Find the account
-	Result = SQLQuery(hSQL, "SELECT * FROM `rc_accounts` WHERE `username` = '"+User$+"'")
+	Result = SQLQuery(hSQL, "SELECT * FROM `rc_accounts` WHERE `username` = '"+SQLSafe$(User$)+"'")
 	
 	; The query itself shouldn't fail, this is just debugging code
 	If Not Result Then WriteLog(MainLog,"Error Executing Query (Loading Account "+Chr(34)+User+Chr(34)+")",True,True)
@@ -354,7 +361,7 @@ End Function
 ; Check if an actor exists
 Function My_ActorExists(ActorName$)
 	; Find the account
-	Result = SQLQuery(hSQL,"SELECT * FROM `rc_actorinstance` WHERE `name` LIKE '"+ActorName$+"'")
+	Result = SQLQuery(hSQL,"SELECT * FROM `rc_actorinstance` WHERE `name` LIKE '"+SQLSafe$(ActorName$)+"'")
 	
 	; Grab the row, and free the query
 	Local Count% = SQLRowCount(Result)
@@ -550,7 +557,7 @@ Function My_NewActorInstance(A.ActorInstance, Q.Questlog, c.ActionbarData, IsSla
 	End If
 	
 	
-	Result = SQLQuery(hSQL, "SELECT `id` FROM `rc_actorinstance` WHERE `account_id` = '" + AccountID + "' AND `name` = '" + A\Name$ + "'")
+	Result = SQLQuery(hSQL, "SELECT `id` FROM `rc_actorinstance` WHERE `account_id` = '" + AccountID + "' AND `name` = '" + SQLSafe$(A\Name$) + "'")
 		
 	; Fetch the character data and leave if there isn't anything left
 	Row = SQLFetchRow(Result)
