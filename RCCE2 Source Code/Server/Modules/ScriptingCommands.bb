@@ -2687,3 +2687,28 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script: " + Param1$)
+End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe(Param1$)
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Int", "Returns the handle of the actor executing the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Int", "Returns the handle of the context actor for the script.")
+	RegisterCommandMetadata("FINDACTOR", "Name:String,Type:Int", "Int", "Finds an actor by name.")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Int,X:Float,Y:Float,Z:Float", "Void", "Moves an actor to a position.")
+	RegisterCommandMetadata("ROTATEACTOR", "Actor:Int,Yaw:Float", "Void", "Rotates an actor.")
+	RegisterCommandMetadata("GIVEITEM", "Actor:Int,ItemName:String,Amount:Int", "Void", "Gives an item to an actor.")
+	RegisterCommandMetadata("OUTPUT", "Actor:Int,Message:String", "Void", "Sends a chat message to a player.")
+	RegisterCommandMetadata("GETMILLISECS", "", "Int", "Returns the current system time in milliseconds.")
+	RegisterCommandMetadata("LOG", "Message:String", "Void", "Writes a message to the server log.")
+	RegisterCommandMetadata("SQLSAFE", "Input:String", "String", "Escapes a string for SQL safety.")
+End Function
