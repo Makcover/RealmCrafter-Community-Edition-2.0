@@ -2687,3 +2687,25 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Returns the handle of the actor that is running the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Returns the handle of the context actor (target).")
+	RegisterCommandMetadata("GIVEXP", "Actor:Int,Amount:Int,ShowMessage:Int", "Gives XP to an actor.")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Int,X:Float,Y:Float,Z:Float", "Moves an actor to a position.")
+	RegisterCommandMetadata("OUTPUT", "Actor:Int,Message:String,R:Int,G:Int,B:Int", "Sends a chat message to a player.")
+	RegisterCommandMetadata("SQLSAFE", "String:String", "Sanitizes a string for SQL queries.")
+	RegisterCommandMetadata("LOG", "Message:String", "Writes a message to the server log.")
+End Function
