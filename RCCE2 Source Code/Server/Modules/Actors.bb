@@ -111,6 +111,7 @@ Type ActorInstance
 	Field MemorisedSpells[9]
 	Field SpellCharge[999] ; How long until the spell is usable
 	Field IsTrading ; 0 for not trading, 1 for trading with NPC, 2 for trading with pet, 3 for trading with player, 4/5 for accepted trading with player
+	Field LastMoveUpdate
 	Field TradingActor.ActorInstance
 	Field TradeResult$
 	Field Underwater

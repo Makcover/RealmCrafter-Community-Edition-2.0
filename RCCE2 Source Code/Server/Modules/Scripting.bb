@@ -52,6 +52,10 @@ Type ThreadScript
 	Field Param$
 End Type
 
+Type ScriptCommandMetadata
+	Field Name$, Parameters$, Description$
+End Type
+
 Type ScriptInstance
 	Field Name$
 	Field hContext%
@@ -389,6 +393,13 @@ Function BVM_CheckError$()
 	If errorMsg <> "" Then
 		Return errorMsg
 	EndIf
+End Function
+
+Function RegisterCommandMetadata(Name$, Params$, Desc$)
+	M.ScriptCommandMetadata = New ScriptCommandMetadata
+	M\Name$ = Name$
+	M\Parameters$ = Params$
+	M\Description$ = Desc$
 End Function
 
 Function CompileModules%()

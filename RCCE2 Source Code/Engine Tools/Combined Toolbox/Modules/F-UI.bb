@@ -1165,11 +1165,11 @@ Global SC_VIEW_BORDER_SEL								= 0
 Global SKIN_ENABLED									= False
 Global SKIN_PATH$									= "skins\default\"
 
-Global FONT_WINDOW_FACE$							= "Arial"
+Global FONT_WINDOW_FACE$							= "Segoe UI"
 Global FONT_WINDOW_SIZE								= 14
-Global FONT_MENU_FACE$								= "Arial"
+Global FONT_MENU_FACE$								= "Segoe UI"
 Global FONT_MENU_SIZE								= 14
-Global FONT_GADGET_FACE$							= "Arial"
+Global FONT_GADGET_FACE$							= "Segoe UI"
 Global FONT_GADGET_SIZE								= 14
 
 Global WINDOW_BORDER								= True
@@ -22868,24 +22868,23 @@ End Function
 ;#Region ---------- Skin Functions -------------
 Function FUI_SkinDefaults(  )
 	
-	col											= FUI_RGBToInt( 158, 11, 14 )
-;	col											= FUI_RGBToInt( 100, 140, 180 )
+	col											= FUI_RGBToInt( 34, 108, 170 )
 	
 	;Colors
-	SC_FORM										= FUI_RGBToInt( 230, 230, 230 )
+	SC_FORM										= FUI_RGBToInt( 45, 45, 48 )
 	SC_FORM_BORDER								= FUI_RGBToInt( 0, 0, 0 )
 	SC_TITLEBAR									= col
-	SC_TITLEBAR_TEXT							= FUI_RGBToInt( 255, 255, 255 )
-	SC_MENUBAR									= FUI_RGBToInt( 230, 230, 230 )
-	SC_MENUBAR_BORDER							= FUI_RGBToInt( 255, 255, 255 )
-	SC_STATUSBAR								= FUI_RGBToInt( 210, 210, 210 )
-	SC_STATUSBAR_TEXT							= FUI_RGBToInt( 0, 0, 0 )
-	SC_STATUSBAR_BORDER							= FUI_RGBToInt( 190, 190, 190 )
+	SC_TITLEBAR_TEXT							= FUI_RGBToInt( 220, 220, 220 )
+	SC_MENUBAR									= FUI_RGBToInt( 45, 45, 48 )
+	SC_MENUBAR_BORDER							= FUI_RGBToInt( 60, 60, 64 )
+	SC_STATUSBAR								= FUI_RGBToInt( 45, 45, 48 )
+	SC_STATUSBAR_TEXT							= FUI_RGBToInt( 220, 220, 220 )
+	SC_STATUSBAR_BORDER							= FUI_RGBToInt( 60, 60, 64 )
 	
-	SC_MENUTITLE								= FUI_RGBToInt( 230, 230, 230 )
+	SC_MENUTITLE								= FUI_RGBToInt( 45, 45, 48 )
 	SC_MENUTITLE_OVER							= col
 	SC_MENUTITLE_SEL							= col
-	SC_MENUTITLE_TEXT							= FUI_RGBToInt( 0, 0, 0 )
+	SC_MENUTITLE_TEXT							= FUI_RGBToInt( 220, 220, 220 )
 	SC_MENUTITLE_TEXT_OVER						= FUI_RGBToInt( 255, 255, 255 )
 	SC_MENUTITLE_TEXT_SEL						= FUI_RGBToInt( 255, 255, 255 )
 	SC_MENUTITLE_BORDER							= FUI_RGBToInt( 230, 230, 230 )
@@ -22895,7 +22894,7 @@ Function FUI_SkinDefaults(  )
 	SC_MENUITEM									= FUI_RGBToInt( 230, 230, 230 )
 	SC_MENUITEM_OVER							= col
 	SC_MENUITEM_SEL								= col
-	SC_MENUITEM_TEXT							= FUI_RGBToInt( 0, 0, 0 )
+	SC_MENUITEM_TEXT							= FUI_RGBToInt( 220, 220, 220 )
 	SC_MENUITEM_TEXT_OVER						= FUI_RGBToInt( 255, 255, 255 )
 	SC_MENUITEM_TEXT_SEL						= FUI_RGBToInt( 255, 255, 255 )
 	SC_MENUITEM_BORDER							= FUI_RGBToInt( 230, 230, 230 )
@@ -22910,17 +22909,17 @@ Function FUI_SkinDefaults(  )
 	SC_TOOLTIP_BORDER							= FUI_RGBToInt( 0, 0, 0 )
 	SC_TOOLTIP_TEXT								= FUI_RGBToInt( 0, 0, 0 )
 	
-	SC_GADGET									= FUI_RGBToInt( 210, 210, 210 )
-	SC_GADGET_TEXT								= FUI_RGBToInt( 0, 0, 0 )
+	SC_GADGET									= FUI_RGBToInt( 60, 60, 64 )
+	SC_GADGET_TEXT								= FUI_RGBToInt( 220, 220, 220 )
 	SC_GADGET_COLOR								= col
-	SC_GADGET_COLOR_TEXT						= FUI_RGBToInt( 0, 0, 0 )
-	SC_GADGET_BORDER							= FUI_RGBToInt( 0, 0, 0 )
+	SC_GADGET_COLOR_TEXT						= FUI_RGBToInt( 220, 220, 220 )
+	SC_GADGET_BORDER							= FUI_RGBToInt( 30, 30, 30 )
 	
-	SC_INPUT									= FUI_RGBToInt( 255, 255, 255 )
-	SC_INPUT_TEXT								= FUI_RGBToInt( 0, 0, 0 )
+	SC_INPUT									= FUI_RGBToInt( 30, 30, 33 )
+	SC_INPUT_TEXT								= FUI_RGBToInt( 220, 220, 220 )
 	SC_INPUT_COLOR								= col
-	SC_INPUT_COLOR_TEXT							= FUI_RGBToInt( 0, 0, 0 )
-	SC_INPUT_BORDER								= FUI_RGBToInt( 0, 0, 0 )
+	SC_INPUT_COLOR_TEXT							= FUI_RGBToInt( 220, 220, 220 )
+	SC_INPUT_BORDER								= FUI_RGBToInt( 100, 100, 100 )
 	
 	SC_VIEW										= FUI_RGBToInt( 184, 183, 187 )
 	SC_VIEW_BORDER								= FUI_RGBToInt( 0, 0, 0 )
