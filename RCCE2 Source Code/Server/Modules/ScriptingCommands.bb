@@ -2687,3 +2687,17 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+
+Function InitScriptingMetadata()
+	; Movement
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Int,X:Float,Y:Float,Z:Float,Teleport:Int,Force:Int", "Void", "Moves an actor to a specific coordinate.")
+	RegisterCommandMetadata("WARP", "Actor:Int,Zone:String,Portal:String,Instance:Int", "Void", "Warps an actor to a zone portal.")
+
+	; Combat
+	RegisterCommandMetadata("KILLACTOR", "Target:Int,Killer:Int", "Void", "Immediately kills an actor.")
+	RegisterCommandMetadata("ADDACTOREFFECT", "Actor:Int,Effect:String,Attribute:String,Value:Int,Duration:Int,Icon:Int", "Void", "Applies a buff/debuff to an actor.")
+
+	; Inventory
+	RegisterCommandMetadata("GIVEITEM", "Actor:Int,Item:String,Amount:Int", "Void", "Gives or takes items from an actor instance.")
+	RegisterCommandMetadata("HASITEM", "Actor:Int,Item:String,Amount:Int", "Int", "Checks if an actor has a certain amount of an item.")
+End Function
