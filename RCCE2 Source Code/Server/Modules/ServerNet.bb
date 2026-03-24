@@ -1339,6 +1339,37 @@ Function UpdateNetwork()
 						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
 						;DistZ# = Abs(NewZ# - AI\OldZ#)
 						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+						; --- Anti-Cheat: Movement Validation ---
+						Local MaxDist# = 0.0
+						Local ActualDist# = 0.0
+						Local TimeDelta = MilliSecs() - AI\LastMoveUpdate
+
+						; Calculate maximum allowed distance based on speed attribute
+						; SpeedStat is the index for the speed attribute
+						Local SpeedRatio# = Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat])
+						If SpeedRatio# < 0.1 Then SpeedRatio# = 0.1
+
+						; Base speed is 1.5 units per 100ms (15 units/sec)
+						; Doubled if running
+						MaxDist# = 1.5 * SpeedRatio# * (TimeDelta / 100.0)
+						If AI\IsRunning Then MaxDist# = MaxDist# * 2.0
+
+						; Add a small buffer for latency (5.0 units)
+						MaxDist# = MaxDist# + 5.0
+
+						ActualDist# = Sqr#((NewX# - AI\OldX#)*(NewX# - AI\OldX#) + (NewZ# - AI\OldZ#)*(NewZ# - AI\OldZ#))
+
+						If ActualDist# > MaxDist# And AI\LastMoveUpdate > 0
+							; Speed cheat detected - rubberband the player back
+							Pa$ = "M" + RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\OldX#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\OldZ#)
+							Pa$ = Pa$ + RCE_StrFromInt$(0, 1) + RCE_StrFromInt$(0, 1)
+							RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+							Goto NextMessage
+						EndIf
+
+						AI\LastMoveUpdate = MilliSecs()
+						; ---------------------------------------
+
 						AI\X# = NewX#
 						AI\Z# = NewZ#
 						AI\OldX# = AI\X#
@@ -2136,6 +2167,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 
