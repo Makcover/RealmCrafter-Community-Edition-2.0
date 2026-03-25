@@ -104,6 +104,7 @@ Type ActorInstance
 	Field SourceSP, CurrentWaypoint, AIMode, AITarget.ActorInstance ; AI stuff
 	Field Rider.ActorInstance, Mount.ActorInstance ; Mount riding
 	Field IsRunning, LastAttack
+	Field LastMoveUpdate ; Server-side movement timing for anti-cheat
 	Field FootstepPlayedThisCycle   ; To prevent too many footstep noises! See UpdateActorInstances() in Default Project.bb
 	Field ScriptGlobals$[9]
 	Field KnownSpells[999]

@@ -95,6 +95,7 @@ Global CombatDelay, CombatFormula
 Global CombatRatingAdjust ; How much is an actor's rating with a faction reduced after killing a member?
 Global AllowAccountCreation ; Is the client allowed to create new accounts?
 Global RequireMemorise ; Must actors memorise abilities before using them?
+Global OfflineMode
 
 ;*****************************************************************************
 ; Client Cam Range is 500
@@ -160,6 +161,7 @@ If Number = -1 Then RuntimeError("Could not open Data\Server Data\Projectiles.da
 Number = LoadAccounts() : WriteLog(MainLog, "Loaded " + Str$(Number) + " accounts...")
 Number = LoadScripts() : WriteLog(MainLog, "Loaded " + Str$(Number) + " scripts...")
 Number = CompileModules(): WriteLog(MainLog, "Compiled " + Str$(Number) + " Modules...")
+InitScriptingMetadata() : WriteLog(MainLog, "Initialized scripting metadata...")
 Result = LoadSuperGlobals("Data\Server Data\Superglobals.dat") : WriteLog(MainLog, "Loaded superglobal variables...")
 ; Load zones
 Dir = ReadDir("Data\Server Data\Areas")
@@ -207,6 +209,7 @@ If F = 0 Then RuntimeError("Could not open Data\Server Data\Misc.dat!")
 	ServerPort = ReadInt(F)
 	If ServerPort = 0 Then ServerPort = 25000
 	RequireMemorise = ReadByte(F)
+	OfflineMode = ReadByte(F)
 CloseFile(F)
 WriteLog(MainLog, "Loaded misc options...")
 Result = LoadEnvironment()
@@ -235,11 +238,21 @@ For Actor.Actor = Each Actor
 	Actor\Radius# = Actor\Radius# * 0.05
 Next
 
+; Offline mode override
+If OfflineMode = True
+	ServerLocked = False
+	WriteLog(MainLog, "Server running in Offline Mode", True, True)
+	HideGadget Updates\LockLabel
+	SetGadgetText Updates\LockButton, "Offline Mode"
+	SetPanelImage(Updates\LockPanel, "Data\Server Data\GreenLight.bmp")
+	Host = RCE_StartHost(ServerPort, "", 5000, "Data\Logs\Server Connection.txt", False)
+EndIf
+
 ; Startup script if present
 ThreadScript("Startup", "Main", 0, 0)
 
 ; Unlock server if commandline argument present
-If Instr(Upper$(CommandLine$()), "-UNLOCK") > 0
+If Instr(Upper$(CommandLine$()), "-UNLOCK") > 0 And OfflineMode = False
 	ServerLocked = False
 
 	WriteLog(MainLog, "Updates Server Unlocked", True, True)

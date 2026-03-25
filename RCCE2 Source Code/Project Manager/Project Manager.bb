@@ -14,13 +14,13 @@ AppTitle "Project Manager"
 ;Include Modules
 Include "Modules\F-UI.bb"
 
-Global GUE_width  = 550
-Global GUE_height = 300
+Global GUE_width  = 800
+Global GUE_height = 500
 
 Global Version$   = "v3.0"
 Global Team$ 	 = "Cysis145, Terrier"
 
-FUI_Initialise(GUE_width, GUE_height, 0, 2, True, True, "RCCE 2 Project Manager")
+FUI_Initialise(GUE_width, GUE_height, 0, 2, True, True, "RCCE 2 Project Manager v3.1 Modernized")
 SetBuffer(BackBuffer())
 
 ;Images
