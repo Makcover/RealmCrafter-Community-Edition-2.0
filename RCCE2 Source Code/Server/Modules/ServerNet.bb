@@ -1333,16 +1333,43 @@ Function UpdateNetwork()
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
-						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
-						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
-						;DistX# = Abs(NewX# - AI\OldX#)
-						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
-						;DistZ# = Abs(NewZ# - AI\OldZ#)
-						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+						; Calculate distance moved
+						DistX# = NewX# - AI\OldX#
+						DistZ# = NewZ# - AI\OldZ#
+						Dist# = (DistX# * DistX#) + (DistZ# * DistZ#)
+
+						; Calculate maximum allowed distance based on speed and time
+						TimeDelta# = Float#(MilliSecs() - AI\LastMoveUpdate) / 1000.0
+						If TimeDelta# > 1.0 Then TimeDelta# = 1.0 ; Cap delta to 1 second to handle lag spikes
+
+						; Base speed is roughly 1.5 * speed attribute ratio
+						MaxSpeed# = 1.5
+						If SpeedStat > -1
+							If AI\Attributes\Maximum[SpeedStat] > 0
+								MaxSpeed# = MaxSpeed# * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+							EndIf
+						EndIf
+
+						; Double speed if running
+						If AI\IsRunning Then MaxSpeed# = MaxSpeed# * 2.0
+
+						; Calculate max distance (with a small buffer for latency)
+						MaxDist# = (MaxSpeed# * TimeDelta#) + 5.0
+
+						; Check for speed hacking
+						If Dist# > MaxDist# * MaxDist# And AI\LastMoveUpdate > 0
+							; Violation! Rubberband the player back
+							Pa$ = "M" + RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\OldX#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\OldZ#)
+							Pa$ = Pa$ + Chr$(0) + Chr$(0)
+							RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+							Goto NextMessage
+						EndIf
+
 						AI\X# = NewX#
 						AI\Z# = NewZ#
 						AI\OldX# = AI\X#
 						AI\OldZ# = AI\Z#
+						AI\LastMoveUpdate = MilliSecs()
 
 						; Move mount to same position if the player is riding one
 						If AI\Mount <> Null
@@ -2136,6 +2163,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 
