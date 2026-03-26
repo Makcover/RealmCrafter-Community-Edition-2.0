@@ -2687,3 +2687,13 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+
+; Initializes metadata for scripting commands to support introspection and external tools
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "Returns the actor instance handle for the current script context.", "", "Int")
+	RegisterCommandMetadata("MOVEACTOR", "Moves an actor to a specific set of coordinates.", "Actor:Int,X:Float,Y:Float,Z:Float,Force:Int,Update:Int", "Void")
+	RegisterCommandMetadata("GIVEITEM", "Gives an item to an actor's inventory or takes it if amount is negative.", "Actor:Int,ItemName:String,Amount:Int", "Void")
+	RegisterCommandMetadata("CONTEXTACTOR", "Returns the context actor instance handle.", "", "Int")
+	RegisterCommandMetadata("FINDACTOR", "Finds an actor instance by name.", "Name:String,Type:Int", "Int")
+	RegisterCommandMetadata("SPAWN", "Spawns a new AI actor instance.", "ActorID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int", "Int")
+End Function
