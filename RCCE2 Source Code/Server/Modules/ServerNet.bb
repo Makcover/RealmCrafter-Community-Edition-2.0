@@ -1335,10 +1335,34 @@ Function UpdateNetwork()
 
 						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
 						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
-						;DistX# = Abs(NewX# - AI\OldX#)
-						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
-						;DistZ# = Abs(NewZ# - AI\OldZ#)
-						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+
+						; Movement anti-cheat
+						TimeElapsed = MilliSecs() - AI\LastMoveUpdate
+						If TimeElapsed > 0 And AI\LastMoveUpdate > 0
+							; Calculate max speed
+							If AI\Mount = Null
+								MaxSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+							Else
+								MaxSpeed# = 1.5 * (Float#(AI\Mount\Attributes\Value[SpeedStat]) / Float#(AI\Mount\Attributes\Maximum[SpeedStat]))
+							EndIf
+							If AI\IsRunning = True Then MaxSpeed# = MaxSpeed# * 2.0
+
+							; Max allowed distance for this update (MaxSpeed is units/frame, approx 30 frames/sec)
+							; Using a safe buffer of 5.0 units for network jitter
+							MaxDist# = (MaxSpeed# * (Float#(TimeElapsed) / 33.3)) + 5.0
+
+							ActualDist# = Sqr((NewX# - AI\OldX#)*(NewX# - AI\OldX#) + (NewZ# - AI\OldZ#)*(NewZ# - AI\OldZ#))
+
+							; If moving too fast, rubberband back
+							If ActualDist# > MaxDist#
+								Pa$ = "M" + RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\OldX#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\OldZ#)
+								Pa$ = Pa$ + Chr$(0) + Chr$(0)
+								RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+								Goto NextMessage
+							EndIf
+						EndIf
+						AI\LastMoveUpdate = MilliSecs()
+
 						AI\X# = NewX#
 						AI\Z# = NewZ#
 						AI\OldX# = AI\X#
@@ -2136,6 +2160,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 
