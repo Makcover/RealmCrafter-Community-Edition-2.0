@@ -1,6 +1,16 @@
 ; Realm Crafter BVM Scripting command module by William "Mr.Bill" Steelhammer
 ; Most commands ported from Rob William' Scrpting Mosule
 
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "Returns the handle of the actor running the script.", "", "Int")
+	RegisterCommandMetadata("CONTEXTACTOR", "Returns the handle of the actor being interacted with.", "", "Int")
+	RegisterCommandMetadata("FINDACTOR", "Finds an actor by name.", "Name:String,Type:Int", "Int")
+	RegisterCommandMetadata("MOVEACTOR", "Moves an actor to a new position.", "Handle:Int,X:Float,Y:Float,Z:Float,Teleport:Int,Walk:Int", "None")
+	RegisterCommandMetadata("KILLACTOR", "Kills the specified actor.", "Handle:Int,Killer:Int", "None")
+	RegisterCommandMetadata("GIVEITEM", "Gives or takes an item from an actor.", "Handle:Int,ItemName:String,Amount:Int", "None")
+	RegisterCommandMetadata("SPAWN", "Spawns a new NPC.", "ActorID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int", "Int")
+End Function
+
 Function BVM_ACTOR%()
 	SI.ScriptInstance = Object.ScriptInstance(hSI%)
 	If SI <> Null
@@ -2360,6 +2370,11 @@ Function BVM_OUTPUT(Param1%, Param2$, Param3%=0, Param4%=255, Param5%=255)
 			RCE_Send(Host, Actor\RNID, P_ChatMessage, Chr$(250) + Chr$(R) + Chr$(G) + Chr$(B) + Message$, True)
 		EndIf
 	EndIf
+End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Result$ = SQLSafe(Param1$)
+Return Result$
 End Function
 
 Function BVM_MYSQLQUERY$(Param1$)
