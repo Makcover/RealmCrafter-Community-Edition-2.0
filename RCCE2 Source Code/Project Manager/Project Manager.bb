@@ -14,11 +14,11 @@ AppTitle "Project Manager"
 ;Include Modules
 Include "Modules\F-UI.bb"
 
-Global GUE_width  = 550
-Global GUE_height = 300
+Global GUE_width  = 800
+Global GUE_height = 500
 
-Global Version$   = "v3.0"
-Global Team$ 	 = "Cysis145, Terrier"
+Global Version$   = "v3.1 Modernized"
+Global Team$ 	 = "Cysis145, Terrier, Jules"
 
 FUI_Initialise(GUE_width, GUE_height, 0, 2, True, True, "RCCE 2 Project Manager")
 SetBuffer(BackBuffer())
@@ -74,6 +74,13 @@ CloseFile(F)
 
 ;Main Window
 	WMain = FUI_Window(0, 0, GUE_width, GUE_height, "", "", 0, 0)
+
+	; Apply Modern Dark Theme (Standardized across tools)
+	; Font: Segoe UI
+	FUI_SendMessage(WMain, M_SETFONT, "Segoe UI")
+	; Standardized Colors
+	FUI_SendMessage(WMain, M_SETCOLOR, 45, 45, 48) ; Background
+	FUI_SendMessage(WMain, M_SETTEXTCOLOR, 220, 220, 220) ; Light Text
 
 	;Splash Screen
 	Color 255, 255, 255 : DrawImage(Splash, 0, 0) : Text (ImageWidth(Splash)/2), 200, "Loading Project: " + GameName$, True : Flip()

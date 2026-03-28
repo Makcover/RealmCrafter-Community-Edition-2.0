@@ -2386,6 +2386,18 @@ Function BVM_MYSQLFREEQUERY(Param1%)
 	If MySQL = True Then FreeSQLQuery(Param1%)
 End Function
 
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script: " + Param1$)
+End Function
+
 Function BVM_MYSQLFREEROW(Param1%)
 	If MySQL = True Then FreeSQLRow(Param1%)
 End Function
@@ -2686,4 +2698,39 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+
+Function InitScriptingMetadata()
+	; Actors
+	RegisterCommandMetadata("ACTOR", "", "Returns the handle of the actor that triggered the current script.", "Actors")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Returns the handle of the target actor for the current script.", "Actors")
+	RegisterCommandMetadata("NAME", "ActorHandle:Int", "Returns the name of the specified actor.", "Actors")
+	RegisterCommandMetadata("SETNAME", "ActorHandle:Int,NewName:String", "Sets the name of the specified actor and broadcasts the change.", "Actors")
+	RegisterCommandMetadata("FINDACTOR", "Name:String,Type:Int", "Finds an actor by name. Type 1=Human, 2=AI, 3=Any.", "Actors")
+	RegisterCommandMetadata("SPAWN", "ActorID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int", "Spawns a new AI actor.", "Actors")
+	RegisterCommandMetadata("MOVEACTOR", "ActorHandle:Int,X:Float,Y:Float,Z:Float,Param5:Int,Param6:Int", "Teleports an actor to a specific position.", "Actors")
+	RegisterCommandMetadata("ROTATEACTOR", "ActorHandle:Int,Yaw:Float", "Rotates an actor to the specified yaw.", "Actors")
+	RegisterCommandMetadata("KILLACTOR", "VictimHandle:Int,KillerHandle:Int", "Kills the specified actor.", "Actors")
+
+	; Items & Inventory
+	RegisterCommandMetadata("GIVEITEM", "ActorHandle:Int,ItemName:String,Amount:Int", "Gives an item to an actor.", "Inventory")
+	RegisterCommandMetadata("HASITEM", "ActorHandle:Int,ItemName:String,Amount:Int", "Checks if an actor has a certain amount of an item.", "Inventory")
+	RegisterCommandMetadata("SPAWNITEM", "ItemName:String,Amount:Int,Zone:String,X:Float,Y:Float,Z:Float,Instance:Int", "Spawns an item on the ground.", "Inventory")
+	RegisterCommandMetadata("GOLD", "ActorHandle:Int", "Returns the amount of gold an actor has.", "Inventory")
+	RegisterCommandMetadata("CHANGEGOLD", "ActorHandle:Int,Amount:Int", "Adds or removes gold from an actor.", "Inventory")
+
+	; World & Zones
+	RegisterCommandMetadata("ACTORZONE", "ActorHandle:Int", "Returns the name of the zone the actor is currently in.", "World")
+	RegisterCommandMetadata("WARP", "ActorHandle:Int,ZoneName:String,PortalName:String,Instance:Int", "Warps an actor to a different zone.", "World")
+	RegisterCommandMetadata("PLAYMUSIC", "ActorHandle:Int,MusicID:Int,All:Int", "Plays music for an actor or everyone in the zone.", "World")
+	RegisterCommandMetadata("PLAYSOUND", "ActorHandle:Int,SoundID:Int,All:Int", "Plays a sound for an actor or everyone in the zone.", "World")
+
+	; SQL & Data
+	RegisterCommandMetadata("MYSQLQUERY", "Query:String", "Executes a SQL query.", "Data")
+	RegisterCommandMetadata("SQLSAFE", "Input:String", "Sanitizes a string for use in SQL queries.", "Data")
+
+	; Utility
+	RegisterCommandMetadata("LOG", "Message:String", "Writes a message to the server log.", "Utility")
+	RegisterCommandMetadata("GETMILLISECS", "", "Returns current system time in milliseconds.", "Utility")
+	RegisterCommandMetadata("PARAMETER", "Index:Int", "Retrieves a parameter passed to the script.", "Utility")
 End Function
