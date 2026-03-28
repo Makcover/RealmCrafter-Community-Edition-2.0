@@ -894,3 +894,21 @@ End Function
 ;	Print What$
 ;	
 ;End Function
+
+Function SQLSafe$(S$)
+	Local Result$ = ""
+	Local i%, Char$
+
+	For i = 1 To Len(S$)
+		Char$ = Mid$(S$, i, 1)
+		If Char$ = "'"
+			Result$ = Result$ + "''"
+		ElseIf Char$ = "\"
+			Result$ = Result$ + "\\"
+		Else
+			Result$ = Result$ + Char$
+		EndIf
+	Next
+
+	Return Result$
+End Function

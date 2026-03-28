@@ -36,6 +36,13 @@ Type ScriptSource
 	Field hModule%
 End Type
 
+Type ScriptCommandMetadata
+	Field Name$
+	Field Parameters$ ; Format: "Name:Type,Name:Type"
+	Field Description$
+	Field Category$
+End Type
+
 Type PausedScript
 	Field Reason% ; 1 for actor logged out, 2 for WaitKill, 3 for WaitItem, 4 for WaitSpeak
 	Field ReasonActor.ActorInstance, ReasonContextActor.ActorInstance, ReasonKillActor.Actor, ReasonItem$, ReasonAmount% ; Data for Wait... reasons
@@ -294,6 +301,14 @@ End Function
 ;Sets the flag for the cleanup of prematurely exited scripts
 Function FreeScriptInstance(S.ScriptInstance)
 	S\Ended = True
+End Function
+
+Function RegisterCommandMetadata(Name$, Parameters$, Description$, Category$)
+	CM.ScriptCommandMetadata = New ScriptCommandMetadata
+	CM\Name$ = Name$
+	CM\Parameters$ = Parameters$
+	CM\Description$ = Description$
+	CM\Category$ = Category$
 End Function
 
 

@@ -1333,12 +1333,26 @@ Function UpdateNetwork()
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
-						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
-						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
-						;DistX# = Abs(NewX# - AI\OldX#)
-						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
-						;DistZ# = Abs(NewZ# - AI\OldZ#)
-						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+						; Anti-Cheat: Speed validation
+						Local TimeDelta% = MilliSecs() - AI\LastMoveUpdate
+						If AI\LastMoveUpdate > 0 And TimeDelta > 0
+							Local BaseSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+							If AI\IsRunning Then BaseSpeed# = BaseSpeed# * 2.0
+
+							; Max allowed distance in this timeframe (with a small buffer for latency)
+							Local MaxDist# = (BaseSpeed# * (Float#(TimeDelta) / WorldUpdateMS)) + 5.0
+							Local ActualDist# = Sqr((NewX# - AI\OldX#)*(NewX# - AI\OldX#) + (NewZ# - AI\OldZ#)*(NewZ# - AI\OldZ#))
+
+							If ActualDist# > MaxDist#
+								; Speed violation - rubberband the player back
+								Pa$ = "M" + RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\OldX#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\OldZ#)
+								Pa$ = Pa$ + RCE_StrFromInt$(0, 1) + RCE_StrFromInt$(0, 1)
+								RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+								Goto NextMessage
+							EndIf
+						EndIf
+
+						AI\LastMoveUpdate = MilliSecs()
 						AI\X# = NewX#
 						AI\Z# = NewZ#
 						AI\OldX# = AI\X#
@@ -2136,6 +2150,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 
