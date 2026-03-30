@@ -8,6 +8,19 @@ Include "Modules\briskvm.bb"
 Include "Modules\RC_Standard_invoker.bb"
 Include "Modules\ScriptingCommands.bb"
 
+Type ScriptCommandMetadata
+	Field Name$
+	Field Parameters$
+	Field ReturnType$
+End Type
+
+Function RegisterCommandMetadata(Name$, Params$, RetType$)
+	Local Metadata.ScriptCommandMetadata = New ScriptCommandMetadata
+	Metadata\Name = Name
+	Metadata\Parameters = Params
+	Metadata\ReturnType = RetType
+End Function
+
 ;-BVM Globals-----------------------------------------------------------------------
 Global hSI% = 0												;Current ScriptInstance handle
 Global ScriptTimeout% = 1									;Timeout period for scripts in milliseconds
