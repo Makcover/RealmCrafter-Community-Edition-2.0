@@ -2687,3 +2687,30 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Int")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Int")
+	RegisterCommandMetadata("FINDACTOR", "Name:String,Type:Int", "Int")
+	RegisterCommandMetadata("SPAWN", "ActorID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int", "Int")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Int,X:Float,Y:Float,Z:Float,Flag1:Int,Flag2:Int", "")
+	RegisterCommandMetadata("ROTATEACTOR", "Actor:Int,Yaw:Float", "")
+	RegisterCommandMetadata("GIVEITEM", "Actor:Int,ItemName:String,Amount:Int", "")
+	RegisterCommandMetadata("HASITEM", "Actor:Int,ItemName:String,Amount:Int", "Int")
+	RegisterCommandMetadata("OUTPUT", "Actor:Int,Message:String,R:Int,G:Int,B:Int", "")
+	RegisterCommandMetadata("SQLSAFE", "Input:String", "String")
+	RegisterCommandMetadata("GETMILLISECS", "", "Int")
+	RegisterCommandMetadata("LOG", "Message:String", "")
+End Function
