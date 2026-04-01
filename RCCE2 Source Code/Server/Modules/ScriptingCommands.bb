@@ -2687,3 +2687,47 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+Function InitScriptingMetadata()
+	; Core Actor Commands
+	RegisterCommandMetadata("ACTOR", "", "Int", "Returns the handle of the actor executing the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Int", "Returns the handle of the context actor (target) for the script.")
+	RegisterCommandMetadata("FINDACTOR", "Name:String,Type:Int", "Int", "Finds an actor by name. Type 1=Player, 2=NPC, 3=Any.")
+	RegisterCommandMetadata("KILLACTOR", "Actor:Int,Killer:Int", "", "Kills the specified actor.")
+	RegisterCommandMetadata("SPAWN", "ActorID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int", "Int", "Spawns a new NPC actor.")
+
+	; Stats and Attributes
+	RegisterCommandMetadata("SETATTRIBUTE", "Actor:Int,Attribute:String,Value:Int", "", "Sets an actor's attribute value.")
+	RegisterCommandMetadata("ATTRIBUTE", "Actor:Int,Attribute:String", "Int", "Returns an actor's attribute value.")
+	RegisterCommandMetadata("SETMAXATTRIBUTE", "Actor:Int,Attribute:String,Value:Int", "", "Sets an actor's maximum attribute value.")
+
+	; Inventory and Items
+	RegisterCommandMetadata("GIVEITEM", "Actor:Int,ItemName:String,Amount:Int", "", "Gives or takes items from an actor.")
+	RegisterCommandMetadata("HASITEM", "Actor:Int,ItemName:String,Amount:Int", "Int", "Checks if an actor has a certain amount of an item.")
+	RegisterCommandMetadata("SPAWNITEM", "ItemName:String,Amount:Int,Zone:String,X:Float,Y:Float,Z:Float,Instance:Int", "", "Spawns an item on the ground.")
+
+	; World and Movement
+	RegisterCommandMetadata("WARP", "Actor:Int,Zone:String,Portal:String,Instance:Int", "", "Warps an actor to a different zone or portal.")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Int,X:Float,Y:Float,Z:Float,Flag1:Int,Flag2:Int", "", "Moves an actor to a specific coordinate.")
+	RegisterCommandMetadata("ROTATEACTOR", "Actor:Int,Yaw:Float", "", "Rotates an actor.")
+
+	; Communication
+	RegisterCommandMetadata("OUTPUT", "Actor:Int,Message:String,R:Int,G:Int,B:Int", "", "Sends a chat message to a player.")
+	RegisterCommandMetadata("BUBBLEOUTPUT", "Actor:Int,Message:String,R:Int,G:Int,B:Int", "", "Displays a speech bubble over an actor.")
+
+	; Utility
+	RegisterCommandMetadata("GETMILLISECS", "", "Int", "Returns the current system time in milliseconds.")
+	RegisterCommandMetadata("LOG", "Message:String", "", "Writes a message to the server log.")
+	RegisterCommandMetadata("SQLSAFE", "Input:String", "String", "Sanitizes a string for safe use in SQL queries.")
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function

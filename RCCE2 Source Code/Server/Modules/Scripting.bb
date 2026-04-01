@@ -71,6 +71,22 @@ Type ScriptInstance
 	Field Thread%
 End Type
 
+; Metadata system for scripting commands to support visual editors and introspection
+Type ScriptCommandMetadata
+	Field Name$
+	Field Parameters$ ; Format: "Name:Type,Name:Type"
+	Field ReturnType$
+	Field Description$
+End Type
+
+Function RegisterCommandMetadata(Name$, Parameters$, ReturnType$, Description$)
+	Local SC.ScriptCommandMetadata = New ScriptCommandMetadata
+	SC\Name$ = Name$
+	SC\Parameters$ = Parameters$
+	SC\ReturnType$ = ReturnType$
+	SC\Description$ = Description$
+End Function
+
 ; Maps a script and places it on the execution stack
 Function RunScript(SS.ScriptSource, Func$, AI.ActorInstance, AIContext.ActorInstance, Param$ = "")
 	; This function maps the module to the execution context in preperation to being run

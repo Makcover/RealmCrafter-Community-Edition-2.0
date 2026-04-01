@@ -115,6 +115,7 @@ Type ActorInstance
 	Field TradeResult$
 	Field Underwater
 	Field IgnoreUpdate
+	Field LastMoveUpdate ; Server-side anti-cheat: time of last movement update
 	; Additional variables used when saving field in MySQL
 	; These store the integer of the first field in each table
 	Field Faction_ID
