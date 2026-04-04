@@ -889,6 +889,23 @@ Function My_LoadActorInstance.ActorInstance(ActID, Q.Questlog, C.ActionBarData, 
 
 End Function
 
+; Sanitizes a string for use in a SQL query
+Function SQLSafe$(S$)
+	Local O$ = ""
+	Local i
+	For i = 1 To Len(S$)
+		Local Char$ = Mid$(S$, i, 1)
+		If Char$ = "'" Then
+			O$ = O$ + "''"
+		ElseIf Char$ = "\" Then
+			O$ = O$ + "\\"
+		Else
+			O$ = O$ + Char$
+		EndIf
+	Next
+	Return O$
+End Function
+
 ;Function Debug(What$)
 ;
 ;	Print What$
