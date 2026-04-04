@@ -2687,3 +2687,48 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
+Function InitScriptingMetadata()
+    ; Core Commands
+    RegisterCommandMetadata("ACTOR", "", "Int", "Returns the handle of the actor executing the script.")
+    RegisterCommandMetadata("CONTEXTACTOR", "", "Int", "Returns the handle of the target actor.")
+    RegisterCommandMetadata("FINDACTOR", "Name:String,Type:Int", "Int", "Finds an actor by name.")
+    RegisterCommandMetadata("SPAWN", "ID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int", "Int", "Spawns an NPC.")
+    RegisterCommandMetadata("MOVEACTOR", "Actor:Int,X:Float,Y:Float,Z:Float,Teleport:Int,Animate:Int", "", "Moves an actor to coordinates.")
+    RegisterCommandMetadata("ROTATEACTOR", "Actor:Int,Yaw:Float", "", "Rotates an actor.")
+    RegisterCommandMetadata("KILLACTOR", "Actor:Int,Killer:Int", "", "Kills an actor.")
+
+    ; Property Getters/Setters
+    RegisterCommandMetadata("NAME", "Actor:Int", "String", "Returns actor name.")
+    RegisterCommandMetadata("SETNAME", "Actor:Int,Name:String", "", "Sets actor name.")
+    RegisterCommandMetadata("GOLD", "Actor:Int", "Int", "Returns actor gold.")
+    RegisterCommandMetadata("SETGOLD", "Actor:Int,Amount:Int", "", "Sets actor gold.")
+
+    ; Combat & Effects
+    RegisterCommandMetadata("ADDACTOREFFECT", "Actor:Int,Name:String,Stat:String,Value:Int,Duration:Int,Icon:Int", "", "Adds a buff/debuff.")
+    RegisterCommandMetadata("FIREPROJECTILE", "Source:Int,Target:Int,Projectile:String", "", "Fires a projectile.")
+
+    ; World & Environment
+    RegisterCommandMetadata("WARP", "Actor:Int,Zone:String,Portal:String,Instance:Int", "", "Warps an actor to another zone.")
+    RegisterCommandMetadata("STIME", "", "String", "Returns current game time.")
+
+    ; Inventory
+    RegisterCommandMetadata("GIVEITEM", "Actor:Int,Item:String,Amount:Int", "", "Gives or takes items.")
+    RegisterCommandMetadata("HASITEM", "Actor:Int,Item:String,Amount:Int", "Int", "Checks if actor has an item.")
+
+    ; Security & Utility
+    RegisterCommandMetadata("SQLSAFE", "Input:String", "String", "Escapes a string for SQL.")
+    RegisterCommandMetadata("LOG", "Message:String", "", "Writes to the server log.")
+End Function

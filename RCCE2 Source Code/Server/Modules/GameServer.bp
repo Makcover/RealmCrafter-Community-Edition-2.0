@@ -271,9 +271,12 @@ Function ActorAttack(A1.ActorInstance, A2.ActorInstance)
 			If A1\Inventory\Items[SlotI_Weapon]\ItemHealth > 0
 				; Fixed function
 				If CombatFormula <> 4
-					; In range?
-					CheckDist# = A1\Inventory\Items[SlotI_Weapon]\Item\Range# + A1\Actor\Radius# + A2\Actor\Radius#
-					If Dist# > CheckDist# * CheckDist# Then Return False
+					; In range? (with 5.0 unit buffer for latency)
+					CheckDist# = A1\Inventory\Items[SlotI_Weapon]\Item\Range# + A1\Actor\Radius# + A2\Actor\Radius# + 5.0
+					If Dist# > CheckDist# * CheckDist#
+						WriteLog(MainLog, "Anti-Cheat: Ranged reach violation by " + A1\Name$ + " on " + A2\Name$ + " (DistSq: " + Dist# + ", MaxSq: " + (CheckDist# * CheckDist#) + ")")
+						Return False
+					EndIf
 
 					; Tell other players in the same area
 					Pa$ = "O" + RCE_StrFromInt$(A1\RuntimeID, 2) + RCE_StrFromInt$(A2\RuntimeID, 2)
@@ -327,9 +330,12 @@ Function ActorAttack(A1.ActorInstance, A2.ActorInstance)
 	; Check faction ratings
 	If A1\FactionRatings[A2\HomeFaction] > 150 Then Return False
 
-	; Check distance is acceptable
-	CheckDist# = 7.0 + A1\Actor\Radius# + A2\Actor\Radius#
-	If Dist# > CheckDist# * CheckDist# Then Return False
+	; Check distance is acceptable (melee: base 7.0 + radii + 2.0 latency buffer)
+	CheckDist# = 7.0 + A1\Actor\Radius# + A2\Actor\Radius# + 2.0
+	If Dist# > CheckDist# * CheckDist#
+		WriteLog(MainLog, "Anti-Cheat: Melee reach violation by " + A1\Name$ + " on " + A2\Name$ + " (DistSq: " + Dist# + ", MaxSq: " + (CheckDist# * CheckDist#) + ")")
+		Return False
+	EndIf
 
 	; Store time of attack
 	A1\LastAttack = MilliSecs()
