@@ -36,6 +36,19 @@ Type ScriptSource
 	Field hModule%
 End Type
 
+Type ScriptCommandMetadata
+	Field Name$
+	Field Description$
+	Field Parameters$
+End Type
+
+Function RegisterCommandMetadata(Name$, Description$, Parameters$)
+	M.ScriptCommandMetadata = New ScriptCommandMetadata
+	M\Name$ = Name$
+	M\Description$ = Description$
+	M\Parameters$ = Parameters$
+End Function
+
 Type PausedScript
 	Field Reason% ; 1 for actor logged out, 2 for WaitKill, 3 for WaitItem, 4 for WaitSpeak
 	Field ReasonActor.ActorInstance, ReasonContextActor.ActorInstance, ReasonKillActor.Actor, ReasonItem$, ReasonAmount% ; Data for Wait... reasons
