@@ -2362,6 +2362,10 @@ Function BVM_OUTPUT(Param1%, Param2$, Param3%=0, Param4%=255, Param5%=255)
 	EndIf
 End Function
 
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
 Function BVM_MYSQLQUERY$(Param1$)
 	If MySQL = True Then Result$ = SQLQuery(hSQL, Param1$)
 Return Result$
@@ -2686,4 +2690,20 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("GiveItem", "Gives an item to an actor.", "Actor:Int,ItemName:String,Amount:Int")
+	RegisterCommandMetadata("MoveActor", "Moves an actor to a new position.", "Actor:Int,X:Float,Y:Float,Z:Float,Force:Int,UpdateArea:Int")
+	RegisterCommandMetadata("Warp", "Warps an actor to a different zone.", "Actor:Int,Zone:String,Portal:String,Instance:Int")
+	RegisterCommandMetadata("Output", "Sends a chat message to a player.", "Actor:Int,Message:String,R:Int,G:Int,B:Int")
+	RegisterCommandMetadata("KillActor", "Kills an actor.", "Actor:Int,Killer:Int")
+	RegisterCommandMetadata("SetAttribute", "Sets an actor's attribute value.", "Actor:Int,AttributeName:String,Value:Int")
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
 End Function
