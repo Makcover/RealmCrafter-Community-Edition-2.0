@@ -160,6 +160,7 @@ If Number = -1 Then RuntimeError("Could not open Data\Server Data\Projectiles.da
 Number = LoadAccounts() : WriteLog(MainLog, "Loaded " + Str$(Number) + " accounts...")
 Number = LoadScripts() : WriteLog(MainLog, "Loaded " + Str$(Number) + " scripts...")
 Number = CompileModules(): WriteLog(MainLog, "Compiled " + Str$(Number) + " Modules...")
+InitScriptingMetadata() : WriteLog(MainLog, "Initialized scripting metadata system...")
 Result = LoadSuperGlobals("Data\Server Data\Superglobals.dat") : WriteLog(MainLog, "Loaded superglobal variables...")
 ; Load zones
 Dir = ReadDir("Data\Server Data\Areas")

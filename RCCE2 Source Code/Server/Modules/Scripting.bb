@@ -21,6 +21,22 @@ Global Scripts%
 Global Threads%
 Global Pass%
 
+; -Script Command Metadata for Visual Scripting ------------------------------------
+Type ScriptCommandMetadata
+    Field Name$
+    Field Description$
+    Field Parameters$ ; Format: "Name:Type,Name:Type"
+    Field ReturnType$
+End Type
+
+Function RegisterCommandMetadata(Name$, Description$, Parameters$, ReturnType$)
+    Local CM.ScriptCommandMetadata = New ScriptCommandMetadata
+    CM\Name = Name$
+    CM\Description = Description$
+    CM\Parameters = Parameters$
+    CM\ReturnType = ReturnType$
+End Function
+
 ; -Set Brisk VM environment --------------------------------------------------------
 BVM_SetFileExt(".rsl", BVM_REP_SCRIPT)
 BVM_SetFileExt(".rcm", BVM_REP_MODULE)
