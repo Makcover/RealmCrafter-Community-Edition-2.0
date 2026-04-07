@@ -2687,3 +2687,44 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
+Function InitScriptingMetadata()
+    ; Utility
+    RegisterCommandMetadata("GETMILLISECS", "Returns current system time in milliseconds.", "", "Int")
+    RegisterCommandMetadata("LOG", "Writes a message to the server log.", "Message:String", "")
+    RegisterCommandMetadata("SQLSAFE", "Sanitizes a string for SQL queries.", "Input:String", "String")
+
+    ; Actor
+    RegisterCommandMetadata("ACTOR", "Returns the handle of the actor executing the script.", "", "Int")
+    RegisterCommandMetadata("FINDACTOR", "Finds an actor by name.", "Name:String,Type:Int", "Int")
+    RegisterCommandMetadata("ACTORX", "Returns the X coordinate of an actor.", "Actor:Int", "Float")
+    RegisterCommandMetadata("ACTORY", "Returns the Y coordinate of an actor.", "Actor:Int", "Float")
+    RegisterCommandMetadata("ACTORZ", "Returns the Z coordinate of an actor.", "Actor:Int", "Float")
+    RegisterCommandMetadata("MOVEACTOR", "Teleports an actor to a new position.", "Actor:Int,X:Float,Y:Float,Z:Float", "")
+    RegisterCommandMetadata("ROTATEACTOR", "Rotates an actor.", "Actor:Int,Yaw:Float", "")
+    RegisterCommandMetadata("KILLACTOR", "Kills an actor.", "Target:Int,Killer:Int", "")
+
+    ; Inventory
+    RegisterCommandMetadata("GIVEITEM", "Gives an item to an actor.", "Actor:Int,ItemName:String,Amount:Int", "")
+    RegisterCommandMetadata("HASITEM", "Checks if an actor has an item.", "Actor:Int,ItemName:String,Amount:Int", "Int")
+
+    ; World
+    RegisterCommandMetadata("WARP", "Warps an actor to a different zone.", "Actor:Int,Zone:String,Portal:String,Instance:Int", "")
+    RegisterCommandMetadata("PLAYMUSIC", "Plays music for an actor or zone.", "Actor:Int,MusicID:Int,Global:Int", "")
+
+    ; MySQL
+    RegisterCommandMetadata("MYSQLQUERY", "Executes a SQL query.", "Query:String", "Int")
+    RegisterCommandMetadata("MYSQLFETCHROW", "Fetches the next row from a SQL result.", "Result:Int", "Int")
+End Function
