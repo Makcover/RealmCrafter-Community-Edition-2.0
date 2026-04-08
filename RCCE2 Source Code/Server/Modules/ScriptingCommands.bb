@@ -2362,6 +2362,10 @@ Function BVM_OUTPUT(Param1%, Param2$, Param3%=0, Param4%=255, Param5%=255)
 	EndIf
 End Function
 
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
 Function BVM_MYSQLQUERY$(Param1$)
 	If MySQL = True Then Result$ = SQLQuery(hSQL, Param1$)
 Return Result$
@@ -2686,4 +2690,14 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "Returns the handle of the actor executing the script", "", "Int")
+	RegisterCommandMetadata("FINDACTOR", "Finds an actor by name", "Name:String,Type:Int", "Int")
+	RegisterCommandMetadata("MOVEACTOR", "Teleports an actor to a position", "Actor:Int,X:Float,Y:Float,Z:Float", "Void")
+	RegisterCommandMetadata("GIVEITEM", "Gives an item to an actor", "Actor:Int,ItemName:String,Amount:Int", "Void")
+	RegisterCommandMetadata("OUTPUT", "Sends a chat message to a player", "Actor:Int,Message:String,R:Int,G:Int,B:Int", "Void")
+	RegisterCommandMetadata("SQLSAFE", "Sanitizes a string for SQL queries", "Input:String", "String")
+	RegisterCommandMetadata("MYSQLQUERY", "Executes a SQL query", "Query:String", "String")
 End Function
