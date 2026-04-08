@@ -208,6 +208,7 @@ Function BVM_InitStringConst_BVM_MAIN_CMD_SET_DEF_$()
 	s = s + "Function HASITEM<BVM_HASITEM>%(PARAM1%, PARAM2$, PARAM3%=1)"+Chr(10)
 	s = s + "Function BUBBLEOUTPUT<BVM_BUBBLEOUTPUT>(PARAM1%, PARAM2$, PARAM3%=255, PARAM4%=255, PARAM5%=255)"+Chr(10)
 	s = s + "Function OUTPUT<BVM_OUTPUT>(PARAM1%, PARAM2$, PARAM3%=255, PARAM4%=255, PARAM5%=255)"+Chr(10)
+	s = s + "Function SQLSAFE<BVM_SQLSAFE>$(PARAM1$)"+Chr(10)
 	s = s + "Function MYSQLQUERY<BVM_MYSQLQUERY>$(PARAM1$)"+Chr(10)
 	s = s + "Function MYSQLNUMROWS<BVM_MYSQLNUMROWS>%(PARAM1%)"+Chr(10)
 	s = s + "Function MYSQLFETCHROW<BVM_MYSQLFETCHROW>$(PARAM1%)"+Chr(10)
@@ -1690,6 +1691,9 @@ Function BVM_Invoke%(withTimeOut% = 0)
 			Case 578
 				sparam0$ = BVM_PopString()
 				BVM_PushInt(BVM_ZONEOUTDOORS(sparam0$))
+			Case 579
+				sparam0$ = BVM_PopString()
+				BVM_PushString(BVM_SQLSAFE(sparam0$))
 			Default 
 				BVM_SetLastError(BVM_ERR_ERROR%, "Fatal error : unknown command of id " + BVM_IntToStr(ret%) + ", the invoker seems to be out of sync with the 'rc_standard' command set")
 				BVM_ReportDebugError(BVM_GetLastErrorMsg())
