@@ -2367,6 +2367,48 @@ Function BVM_MYSQLQUERY$(Param1$)
 Return Result$
 End Function
 
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
+Function InitScriptingMetadata()
+	; Core Actor Commands
+	RegisterCommandMetadata("ACTOR", "", "Int")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Int")
+	RegisterCommandMetadata("FINDACTOR", "Name:String,Type:Int", "Int")
+	RegisterCommandMetadata("ACTORX", "Actor:Int", "Float")
+	RegisterCommandMetadata("ACTORY", "Actor:Int", "Float")
+	RegisterCommandMetadata("ACTORZ", "Actor:Int", "Float")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Int,X:Float,Y:Float,Z:Float,Force:Int,Speed:Int", "")
+	RegisterCommandMetadata("ROTATEACTOR", "Actor:Int,Yaw:Float", "")
+
+	; System Commands
+	RegisterCommandMetadata("LOG", "Message:String", "")
+	RegisterCommandMetadata("GETMILLISECS", "", "Int")
+	RegisterCommandMetadata("SQLSAFE", "Input:String", "String")
+	RegisterCommandMetadata("SAVESTATE", "", "")
+	RegisterCommandMetadata("REFRESHSCRIPTS", "", "")
+
+	; Game Mechanics
+	RegisterCommandMetadata("GIVEXP", "Actor:Int,Amount:Int,Show:Int", "")
+	RegisterCommandMetadata("GIVEITEM", "Actor:Int,ItemName:String,Amount:Int", "")
+	RegisterCommandMetadata("SPAWN", "ActorID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int", "Int")
+	RegisterCommandMetadata("WARP", "Actor:Int,Zone:String,Portal:String,Instance:Int", "")
+
+	; Quest and Stats
+	RegisterCommandMetadata("SETATTRIBUTE", "Actor:Int,Name:String,Value:Int", "")
+	RegisterCommandMetadata("NEWQUEST", "Actor:Int,Name:String,Desc:String,R:Int,G:Int,B:Int", "")
+	RegisterCommandMetadata("COMPLETEQUEST", "Actor:Int,Name:String", "")
+End Function
+
 Function BVM_MYSQLNUMROWS%(Param1%)
 	If MySQL = True Then Result% = SQLRowCount(Param1%)
 Return Result%

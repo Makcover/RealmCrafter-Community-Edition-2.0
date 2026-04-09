@@ -265,6 +265,17 @@ Function ActorAttack(A1.ActorInstance, A2.ActorInstance)
 	YDist# = (A1\Y# - A2\Y#) / 5.0
 	Dist# = (XDist# * XDist#) + (ZDist# * ZDist#) + (YDist# * YDist#)
 
+	; Combat Range Validation (Anti-Cheat)
+	MaxReach# = 2.0 ; Default melee reach
+	If A1\Inventory\Items[SlotI_Weapon] <> Null
+		If A1\Inventory\Items[SlotI_Weapon]\Item\WeaponType = W_Ranged
+			MaxReach# = A1\Inventory\Items[SlotI_Weapon]\Item\Range# + 5.0 ; Ranged buffer
+		Else
+			MaxReach# = 2.0 + A1\Actor\Radius# + A2\Actor\Radius# ; Melee buffer
+		EndIf
+	EndIf
+	If Dist# > MaxReach# * MaxReach# Then Return False
+
 	; Check if this is actually a projectile attack
 	If A1\Inventory\Items[SlotI_Weapon] <> Null
 		If A1\Inventory\Items[SlotI_Weapon]\Item\WeaponType = W_Ranged

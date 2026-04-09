@@ -1321,26 +1321,52 @@ Function UpdateNetwork()
 					If AI\IgnoreUpdate = 0
 					; Player cannot move himself if he is a mount
 					If AI\Rider = Null
-						AI\DestX#    = RCE_FloatFromStr#(Mid$(M\MessageData$, 1, 4))
-						AI\DestZ#    = RCE_FloatFromStr#(Mid$(M\MessageData$, 5, 4))
-						AI\Y#        = RCE_FloatFromStr#(Mid$(M\MessageData$, 9, 4))
-						NewX#        = RCE_FloatFromStr#(Mid$(M\MessageData$, 13, 4))
-						NewZ#        = RCE_FloatFromStr#(Mid$(M\MessageData$, 17, 4))
-						AI\IsRunning = RCE_IntFromStr(Mid$(M\MessageData$, 21, 1))
-						AI\WalkingBackward = RCE_IntFromStr(Mid$(M\MessageData$, 22, 1))
+						DestX#    = RCE_FloatFromStr#(Mid$(M\MessageData$, 1, 4))
+						DestZ#    = RCE_FloatFromStr#(Mid$(M\MessageData$, 5, 4))
+						Y#        = RCE_FloatFromStr#(Mid$(M\MessageData$, 9, 4))
+						NewX#     = RCE_FloatFromStr#(Mid$(M\MessageData$, 13, 4))
+						NewZ#     = RCE_FloatFromStr#(Mid$(M\MessageData$, 17, 4))
+						IsRunning = RCE_IntFromStr(Mid$(M\MessageData$, 21, 1))
+						WalkingBackward = RCE_IntFromStr(Mid$(M\MessageData$, 22, 1))
 
+						; Speed Validation (Anti-Cheat)
+						If AI\LastMoveUpdate > 0
+							Elapsed# = Float#(MilliSecs() - AI\LastMoveUpdate) / 1000.0
+							DistX# = NewX# - AI\X#
+							DistZ# = NewZ# - AI\Z#
+							TravelDist# = Sqr#(DistX# * DistX# + DistZ# * DistZ#)
+
+							BaseSpeed# = 1.5
+							If SpeedStat > -1
+								If AI\Attributes\Maximum[SpeedStat] > 0
+									BaseSpeed# = BaseSpeed# * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+								EndIf
+							EndIf
+							If IsRunning Then BaseSpeed# = BaseSpeed# * 2.0
+
+							MaxDist# = (BaseSpeed# * Elapsed# * 10.0) + 5.0 ; Buffer of 5 units
+
+							If TravelDist# > MaxDist#
+								; Violator detected - Reset position (Rubberbanding)
+								Pa$ = "M" + RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\X#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\Z#)
+								Pa$ = Pa$ + RCE_StrFromInt$(0, 1) + RCE_StrFromInt$(0, 1)
+								RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+								Goto NextMessage
+							EndIf
+						EndIf
+
+						AI\DestX# = DestX#
+						AI\DestZ# = DestZ#
+						AI\Y#     = Y#
+						AI\X#     = NewX#
+						AI\Z#     = NewZ#
+						AI\IsRunning = IsRunning
+						AI\WalkingBackward = WalkingBackward
+						AI\LastMoveUpdate = MilliSecs()
 						
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
-						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
-						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
-						;DistX# = Abs(NewX# - AI\OldX#)
-						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
-						;DistZ# = Abs(NewZ# - AI\OldZ#)
-						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
-						AI\X# = NewX#
-						AI\Z# = NewZ#
 						AI\OldX# = AI\X#
 						AI\OldZ# = AI\Z#
 
@@ -1355,6 +1381,7 @@ Function UpdateNetwork()
 							AI\Mount\DestZ# = AI\DestZ#
 							AI\Mount\IsRunning = AI\IsRunning
 							AI\Mount\WalkingBackward = AI\WalkingBackward
+							AI\Mount\LastMoveUpdate = AI\LastMoveUpdate
 							EndIf
 						EndIf
 					EndIf
@@ -2136,6 +2163,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 

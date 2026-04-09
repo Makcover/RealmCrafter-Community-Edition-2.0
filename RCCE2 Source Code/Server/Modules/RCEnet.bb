@@ -78,7 +78,8 @@ End Function
 ; Conversions
 Function RCE_IntFromStr(Dat$)
   PokeInt RCE_ConvertBank, 0, 0
-  For i = 1 To Len(Dat$)
+  L = Len(Dat$) : If L > 4 Then L = 4
+  For i = 1 To L
     PokeByte RCE_ConvertBank, i - 1, Asc(Mid$(Dat$, i, 1))
   Next
   Return PeekInt(RCE_ConvertBank, 0)
@@ -104,7 +105,8 @@ End Function
 
 Function RCE_FloatFromStr#(Dat$)
   PokeFloat RCE_ConvertBank, 0, 0.0
-  For i = 1 To 4
+  L = Len(Dat$) : If L > 4 Then L = 4
+  For i = 1 To L
     PokeByte RCE_ConvertBank, i - 1, Asc(Mid$(Dat$, i, 1))
   Next
   Return PeekFloat#(RCE_ConvertBank, 0)
