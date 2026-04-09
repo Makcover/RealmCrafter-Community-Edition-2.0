@@ -1169,8 +1169,8 @@ Global FONT_WINDOW_FACE$							= "Arial"
 Global FONT_WINDOW_SIZE								= 14
 Global FONT_MENU_FACE$								= "Arial"
 Global FONT_MENU_SIZE								= 14
-Global FONT_GADGET_FACE$							= "Arial"
-Global FONT_GADGET_SIZE								= 14
+Global FONT_GADGET_FACE$							= "Segoe UI"
+Global FONT_GADGET_SIZE								= 16
 
 Global WINDOW_BORDER								= True
 
@@ -22926,17 +22926,17 @@ col = FUI_RGBToInt( 34, 108, 170 )
 	SC_TOOLTIP_BORDER							= FUI_RGBToInt( 0, 0, 0 ) ;Tool Tip Border 
 	SC_TOOLTIP_TEXT								= FUI_RGBToInt( 0, 0, 0 ) ;Tool Tip Text
 	
-	SC_GADGET									= FUI_RGBToInt( 110, 110, 110 ) ; Main Background of tabs [210, 210, 210]
-	SC_GADGET_TEXT								= FUI_RGBToInt( 200, 200, 200 ) ; Main Text of tabs [0,0,0]
-	SC_GADGET_COLOR								= col
-	SC_GADGET_COLOR_TEXT						= FUI_RGBToInt( 0, 0, 0 ) 
-	SC_GADGET_BORDER							= FUI_RGBToInt( 0, 0, 0 ) 
+	SC_GADGET									= FUI_RGBToInt( 45, 45, 48 ) ; Main Background of tabs [210, 210, 210]
+	SC_GADGET_TEXT								= FUI_RGBToInt( 220, 220, 220 ) ; Main Text of tabs [0,0,0]
+	SC_GADGET_COLOR								= FUI_RGBToInt( 0, 122, 204 ) ; Accent Blue
+	SC_GADGET_COLOR_TEXT						= FUI_RGBToInt( 255, 255, 255 )
+	SC_GADGET_BORDER							= FUI_RGBToInt( 63, 63, 70 )
 	
-	SC_INPUT									= FUI_RGBToInt( 70, 70, 70 ) ; Input fields [255,255,255]
-	SC_INPUT_TEXT								= FUI_RGBToInt( 200, 200, 200 ) ; Input Field Text [0,0,0]
-	SC_INPUT_COLOR								= col
-	SC_INPUT_COLOR_TEXT							= FUI_RGBToInt( 200, 200, 200 ) ; Input Field Text Hover [0,0,0] 
-	SC_INPUT_BORDER								= FUI_RGBToInt( 130, 130, 130 ) ; Input Field Borders [0,0,0]
+	SC_INPUT									= FUI_RGBToInt( 30, 30, 30 ) ; Input fields [255,255,255]
+	SC_INPUT_TEXT								= FUI_RGBToInt( 220, 220, 220 ) ; Input Field Text [0,0,0]
+	SC_INPUT_COLOR								= FUI_RGBToInt( 0, 122, 204 )
+	SC_INPUT_COLOR_TEXT							= FUI_RGBToInt( 255, 255, 255 ) ; Input Field Text Hover [0,0,0]
+	SC_INPUT_BORDER								= FUI_RGBToInt( 63, 63, 70 ) ; Input Field Borders [0,0,0]
 	
 	SC_VIEW										= FUI_RGBToInt( 184, 183, 187 )
 	SC_VIEW_BORDER								= FUI_RGBToInt( 0, 0, 0 )

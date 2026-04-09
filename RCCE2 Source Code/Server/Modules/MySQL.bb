@@ -575,6 +575,12 @@ Function My_NewActorInstance(A.ActorInstance, Q.Questlog, c.ActionbarData, IsSla
 	
 End Function
 
+Function SQLSafe$(S$)
+	S$ = Replace$(S$, "'", "''")
+	S$ = Replace$(S$, "\", "\\")
+	Return S$
+End Function
+
 ; Load a character
 Function My_LoadActorInstance.ActorInstance(ActID, Q.Questlog, C.ActionBarData, AccountID)
 
