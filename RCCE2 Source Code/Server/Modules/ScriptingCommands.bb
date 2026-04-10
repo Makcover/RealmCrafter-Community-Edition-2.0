@@ -2390,6 +2390,18 @@ Function BVM_MYSQLFREEROW(Param1%)
 	If MySQL = True Then FreeSQLRow(Param1%)
 End Function
 
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
 Function BVM_SQLACCOUNTID%(Param1%)
 Actor.ActorInstance = Object.ActorInstance(Param1%)
 	If Actor <> Null
@@ -2686,4 +2698,17 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Returns the handle of the actor that initiated the script", "Actor")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Returns the handle of the actor that is the target/context of the script", "Actor")
+	RegisterCommandMetadata("NAME", "ActorHandle:Int", "Returns the name of the specified actor", "Actor")
+	RegisterCommandMetadata("SETNAME", "ActorHandle:Int,NewName:String", "Changes the name of the specified actor", "Actor")
+	RegisterCommandMetadata("GIVEITEM", "ActorHandle:Int,ItemName:String,Amount:Int", "Gives or takes items from an actor", "Inventory")
+	RegisterCommandMetadata("HASITEM", "ActorHandle:Int,ItemName:String,Amount:Int", "Checks if an actor has a certain amount of an item", "Inventory")
+	RegisterCommandMetadata("WARP", "ActorHandle:Int,Zone:String,Portal:String,Instance:Int", "Warps an actor to a different zone", "Movement")
+	RegisterCommandMetadata("MOVEACTOR", "ActorHandle:Int,X:Float,Y:Float,Z:Float", "Moves an actor within the same zone", "Movement")
+	RegisterCommandMetadata("OUTPUT", "ActorHandle:Int,Message:String", "Sends a chat message to a player", "Interface")
+	RegisterCommandMetadata("LOG", "Message:String", "Writes a message to the server log", "Utility")
 End Function
