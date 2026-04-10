@@ -28,6 +28,21 @@ BVM_SetFileExt(".rcs", BVM_REP_CMD_SET)
 BVM_SetRepository(RCScripts$, BVM_REP_ALL)
 ; ----------------------------------------------------------------------------------
 
+Type ScriptCommandMetadata
+	Field Name$
+	Field Parameters$
+	Field Description$
+	Field Category$
+End Type
+
+Function RegisterCommandMetadata(Name$, Parameters$, Description$, Category$)
+	M.ScriptCommandMetadata = New ScriptCommandMetadata
+	M\Name$ = Name$
+	M\Parameters$ = Parameters$
+	M\Description$ = Description$
+	M\Category$ = Category$
+End Function
+
 Type ScriptSource
 	Field Name$
 	Field Code$

@@ -1333,6 +1333,32 @@ Function UpdateNetwork()
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
+						; Anti-Cheat: Validate movement speed
+						Local MaxSpeed# = 1.5
+						If SpeedStat >= 0
+							If AI\Attributes\Maximum[SpeedStat] > 0
+								MaxSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+							EndIf
+						EndIf
+						If AI\IsRunning = True Then MaxSpeed# = MaxSpeed# * 2.0
+
+						Local Elapsed# = Float#(MilliSecs() - AI\LastMoveUpdate) / 33.33 ; Normalized to WorldUpdateMS
+						Local MaxDist# = MaxSpeed# * Elapsed# + 5.0 ; 5.0 unit buffer for latency
+
+						Local MoveX# = NewX# - AI\X#
+						Local MoveZ# = NewZ# - AI\Z#
+						Local MoveDist# = Sqr#(MoveX# * MoveX# + MoveZ# * MoveZ#)
+
+						If MoveDist# > MaxDist#
+							; Cheating detected or major desync - reset client
+							Pa$ = "M" + RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\X#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\Z#)
+							Pa$ = Pa$ + RCE_StrFromInt$(0, 1) + RCE_StrFromInt$(0, 1)
+							RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+							Goto NextMessage
+						EndIf
+
+						AI\LastMoveUpdate = MilliSecs()
+
 						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
 						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
 						;DistX# = Abs(NewX# - AI\OldX#)
@@ -1545,6 +1571,7 @@ Function UpdateNetwork()
 										RCE_Send(Host, M\FromID, P_ActorEffect, "A" + Pa$, True)
 									EndIf
 								Next
+								A\Character[Number]\LastMoveUpdate = MilliSecs()
 							Else
 						        RCE_Send(Host, M\FromID, P_StartGame, "N", True)
 							EndIf
@@ -2136,6 +2163,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 
