@@ -2687,3 +2687,27 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+
+; Returns the current server time in milliseconds
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+; Log a message from a script to the main server log
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
+; Clean SQL string from script
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+; Metadata registration for engine commands
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "Returns the primary actor instance for the script", "", "Int")
+	RegisterCommandMetadata("LOG", "Writes a message to the server log", "Message:String", "None")
+	RegisterCommandMetadata("SQLSAFE", "Sanitizes a string for database queries", "Value:String", "String")
+	RegisterCommandMetadata("GETMILLISECS", "Returns current system time in ms", "", "Int")
+	; ... more can be added here
+End Function

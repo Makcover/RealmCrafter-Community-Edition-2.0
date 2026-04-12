@@ -1333,16 +1333,31 @@ Function UpdateNetwork()
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
-						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
-						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
-						;DistX# = Abs(NewX# - AI\OldX#)
-						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
-						;DistZ# = Abs(NewZ# - AI\OldZ#)
-						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+						; Calculate allowed distance (Anti-Cheat)
+						Local MaxSpeed# = 1.5
+						If AI\Attributes\Maximum[SpeedStat] > 0 Then MaxSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+						If AI\IsRunning Then MaxSpeed# = MaxSpeed# * 2.0
+
+						Local Elapsed = MilliSecs() - AI\LastMoveUpdate
+						Local DistMax# = (MaxSpeed# * (Float#(Elapsed) / 33.33)) + 5.0 ; 5.0 unit buffer for latency
+
+						Local MoveDistX# = NewX# - AI\X#
+						Local MoveDistZ# = NewZ# - AI\Z#
+						Local MoveDist# = Sqr#(MoveDistX# * MoveDistX# + MoveDistZ# * MoveDistZ#)
+
+						; Rubberband if distance is too high
+						If MoveDist# > DistMax#
+							Pa$ = "M" + RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\X#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\Z#)
+							Pa$ = Pa$ + RCE_StrFromInt$(0, 1) + RCE_StrFromInt$(0, 1)
+							RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+							Goto NextMessage
+						EndIf
+
 						AI\X# = NewX#
 						AI\Z# = NewZ#
 						AI\OldX# = AI\X#
 						AI\OldZ# = AI\Z#
+						AI\LastMoveUpdate = MilliSecs()
 
 						; Move mount to same position if the player is riding one
 						If AI\Mount <> Null
@@ -1537,6 +1552,7 @@ Function UpdateNetwork()
 								RCE_Send(Host, M\FromID, P_StartGame, RCE_StrFromInt$(A\Character[Number]\RuntimeID, 2), True)
 								RCE_Send(Host, M\FromID, P_ChatMessage, Chr$(254) + LoginMessage$, True)
 								RCE_Send(Host, M\FromID, P_XPUpdate, "B" + RCE_StrFromInt$(A\Character[Number]\XPBarLevel, 1), True)
+								A\Character[Number]\LastMoveUpdate = MilliSecs()
 								; Send active actor effects
 								For AE.ActorEffect = Each ActorEffect
 									If AE\Owner = A\Character[Number]
@@ -2136,6 +2152,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 

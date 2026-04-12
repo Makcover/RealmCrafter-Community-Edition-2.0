@@ -889,6 +889,14 @@ Function My_LoadActorInstance.ActorInstance(ActID, Q.Questlog, C.ActionBarData, 
 
 End Function
 
+; Sanitizes a string for SQL use by escaping quotes and backslashes
+; to prevent SQL injection vulnerabilities.
+Function SQLSafe$(S$)
+	S$ = Replace$(S$, "\", "\\")
+	S$ = Replace$(S$, "'", "''")
+	Return S$
+End Function
+
 ;Function Debug(What$)
 ;
 ;	Print What$
