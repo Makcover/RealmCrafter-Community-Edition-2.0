@@ -605,6 +605,7 @@ Function BVM_MOVEACTOR(Param1%, Param2#, Param3#, Param4#, Param5%=0, Param6%=0)
 		Actor\Z# = Param4#
 		Actor\DestX# = Actor\X#
 		Actor\DestZ# = Actor\Z#
+		Actor\LastMoveUpdate = MilliSecs()
 		Pa$ = "M" + RCE_StrFromInt$(Actor\RuntimeID, 2) + RCE_StrFromFloat$(Actor\X#) + RCE_StrFromFloat$(Actor\Y#) + RCE_StrFromFloat$(Actor\Z#)
 		Pa$ = Pa$ + RCE_StrFromInt$(Param5%, 1) + RCE_StrFromInt$(Param6%, 1)
 		AInstance.AreaInstance = Object.AreaInstance(Actor\ServerArea)
@@ -2686,4 +2687,35 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+
+; --- New Utility Commands ---
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function InitScriptingMetadata()
+	; Utility
+	RegisterCommandMetadata("GETMILLISECS", "Returns current system time in milliseconds", "", "Int")
+	RegisterCommandMetadata("LOG", "Writes a message to the server log", "Message:String", "")
+	RegisterCommandMetadata("SQLSAFE", "Escapes a string for use in SQL queries", "Input:String", "String")
+
+	; Actors
+	RegisterCommandMetadata("ACTOR", "Returns the actor handle for the current script context", "", "Int")
+	RegisterCommandMetadata("ACTORX", "Returns the X coordinate of an actor", "Actor:Int", "Float")
+	RegisterCommandMetadata("ACTORY", "Returns the Y coordinate of an actor", "Actor:Int", "Float")
+	RegisterCommandMetadata("ACTORZ", "Returns the Z coordinate of an actor", "Actor:Int", "Float")
+	RegisterCommandMetadata("MOVEACTOR", "Teleports an actor to new coordinates", "Actor:Int,X:Float,Y:Float,Z:Float", "")
+
+	; Combat
+	RegisterCommandMetadata("KILLACTOR", "Instantly kills an actor", "Actor:Int,Killer:Int", "")
 End Function

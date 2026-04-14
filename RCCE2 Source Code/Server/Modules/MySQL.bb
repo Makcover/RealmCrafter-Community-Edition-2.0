@@ -87,11 +87,18 @@ Function My_UpdateThreads()
 End Function
 			
 			
+; Sanitizes a string for SQL queries by escaping single quotes and backslashes
+Function SQLSafe$(S$)
+	S$ = Replace$(S$, "\", "\\")
+	S$ = Replace$(S$, "'", "''")
+	Return S$
+End Function
+
 ; Add a new account to the DB
 Function My_AddAccount(User$, Pass$, Email$)
 	
 	; Add New Account (Revision: Specifiy fieldnames - Tracers Suggstion)
-	Result = SQLQuery(hSQL,"INSERT INTO `rc_accounts` (`username`,`password`,`email`,`isdm`,`isbanned`) VALUES ('"+User$+"','"+Pass$+"','"+Email$+"','0','0')")
+	Result = SQLQuery(hSQL,"INSERT INTO `rc_accounts` (`username`,`password`,`email`,`isdm`,`isbanned`) VALUES ('"+SQLSafe$(User$)+"','"+SQLSafe$(Pass$)+"','"+SQLSafe$(Email$)+"','0','0')")
 	
 	; If the query failed, let people know
 	If Not Result Then
@@ -108,7 +115,7 @@ End Function
 Function My_AccountExists(User$)
 	
 	; Find the account
-	Result = SQLQuery(hSQL,"SELECT `account_id` FROM `rc_accounts` WHERE `username` LIKE '"+User$+"'")
+	Result = SQLQuery(hSQL,"SELECT `account_id` FROM `rc_accounts` WHERE `username` LIKE '"+SQLSafe$(User$)+"'")
 	
 	; Grab the row, and free the query
 	Row = SQLFetchRow(Result)
@@ -156,7 +163,7 @@ Function My_LoadAccount.Account(User$, Pass$, Force)
 	
 	If hSQL = 0 Then writelog(MainLog, "SQL Stream was terminated! Accounts can not be looked up.")
 	; Find the account
-	Result = SQLQuery(hSQL, "SELECT * FROM `rc_accounts` WHERE `username` = '"+User$+"'")
+	Result = SQLQuery(hSQL, "SELECT * FROM `rc_accounts` WHERE `username` = '"+SQLSafe$(User$)+"'")
 	
 	; The query itself shouldn't fail, this is just debugging code
 	If Not Result Then WriteLog(MainLog,"Error Executing Query (Loading Account "+Chr(34)+User+Chr(34)+")",True,True)
@@ -354,7 +361,7 @@ End Function
 ; Check if an actor exists
 Function My_ActorExists(ActorName$)
 	; Find the account
-	Result = SQLQuery(hSQL,"SELECT * FROM `rc_actorinstance` WHERE `name` LIKE '"+ActorName$+"'")
+	Result = SQLQuery(hSQL,"SELECT * FROM `rc_actorinstance` WHERE `name` LIKE '"+SQLSafe$(ActorName$)+"'")
 	
 	; Grab the row, and free the query
 	Local Count% = SQLRowCount(Result)
@@ -381,7 +388,7 @@ Function My_SaveActorInstance(A.ActorInstance, Q.QuestLog, C.ActionbarData, IsSl
 	End If
 	
 	; Update their instance, long query :)
-	FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_actorinstance` SET `actorid` = '"+A\Actor\ID+"', `area` = '"+A\Area$+"',`name` = '"+A\Name$+"',`tag` = '"+A\Tag$+"',`teamid` = '"+A\TeamID%+"',`x` = '"+A\X#+"',`y` = '"+A\Y#+"',`z` = '"+A\Z#+"',`gender` = '"+A\Gender+"',`xp` = '"+A\XP+"',`level` = '"+A\Level+"',`face` = '"+A\FaceTex+"',`hair` = '"+A\Hair+"',`beard` = '"+A\Beard+"',`body` = '"+A\BodyTex+"',`script` = '"+A\Script$+"',`dscript` = '"+A\DeathScript$+"',`rep` = '"+A\Reputation+"',`gold` = '"+A\Gold+"',`slaves` = '"+A\NumberOfSlaves+"',`homefaction` = '"+A\HomeFaction+"', `isslave` = '"+IsSlave+"', `slot` = '"+Parent+"', `xpbarlev` = '"+A\XPBarLevel+"' WHERE `id` = '"+A\My_ID+"'"))
+	FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_actorinstance` SET `actorid` = '"+A\Actor\ID+"', `area` = '"+SQLSafe$(A\Area$)+"',`name` = '"+SQLSafe$(A\Name$)+"',`tag` = '"+SQLSafe$(A\Tag$)+"',`teamid` = '"+A\TeamID%+"',`x` = '"+A\X#+"',`y` = '"+A\Y#+"',`z` = '"+A\Z#+"',`gender` = '"+A\Gender+"',`xp` = '"+A\XP+"',`level` = '"+A\Level+"',`face` = '"+A\FaceTex+"',`hair` = '"+A\Hair+"',`beard` = '"+A\Beard+"',`body` = '"+A\BodyTex+"',`script` = '"+SQLSafe$(A\Script$)+"',`dscript` = '"+SQLSafe$(A\DeathScript$)+"',`rep` = '"+A\Reputation+"',`gold` = '"+A\Gold+"',`slaves` = '"+A\NumberOfSlaves+"',`homefaction` = '"+A\HomeFaction+"', `isslave` = '"+IsSlave+"', `slot` = '"+Parent+"', `xpbarlev` = '"+A\XPBarLevel+"' WHERE `id` = '"+A\My_ID+"'"))
 	
 	; Update their attributes
 	For i = 0 To 39
@@ -429,7 +436,7 @@ Function My_SaveActorInstance(A.ActorInstance, Q.QuestLog, C.ActionbarData, IsSl
 	; Update Script Globals and Memorised Spells
 	; Using two querys in one loop saves time
 	For i = 0 To 9
-		FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_scripts` SET `glob` = '"+A\ScriptGlobals$[i]+"' WHERE `id` = '"+(A\Script_ID + i)+"'"))
+		FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_scripts` SET `glob` = '"+SQLSafe$(A\ScriptGlobals$[i])+"' WHERE `id` = '"+(A\Script_ID + i)+"'"))
 		FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_memspells` SET `mem` = '"+A\MemorisedSpells[i]+"' WHERE `id` = '"+(A\Memorised_ID + i)+"'"))
 	Next
 	
@@ -437,7 +444,7 @@ Function My_SaveActorInstance(A.ActorInstance, Q.QuestLog, C.ActionbarData, IsSl
 	; Q can be null if the actorinstance is a slave
 	If Q <> Null Then
 		For i = 0 To 499
-			FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_questlog` SET `qname` = '"+Q\EntryName$[i]+"', `qstat` = '"+Q\EntryStatus$[i]+"' WHERE `id` = '"+(Q\My_ID + i)+"'"))
+			FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_questlog` SET `qname` = '"+SQLSafe$(Q\EntryName$[i])+"', `qstat` = '"+SQLSafe$(Q\EntryStatus$[i])+"' WHERE `id` = '"+(Q\My_ID + i)+"'"))
 		Next
 	End If
 	
@@ -452,7 +459,7 @@ Function My_SaveActorInstance(A.ActorInstance, Q.QuestLog, C.ActionbarData, IsSl
 			If aaa$ = "I" Then
 				FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_actionbar` SET `slot` = '" + aaa$ + "', `dat` = '" + w% + "' WHERE `id` = '"+(C\My_ID + i)+"'"))
 			Else If aaa$ = "S" Then
-				FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_actionbar` SET `slot` = '" + aaa$ + "', `dat` = '" + bbb$ + "' WHERE `id` = '"+(C\My_ID + i)+"'"))
+				FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_actionbar` SET `slot` = '" + aaa$ + "', `dat` = '" + SQLSafe$(bbb$) + "' WHERE `id` = '"+(C\My_ID + i)+"'"))
 			Else If aaa$ = "" Then
 				FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_actionbar` SET `slot` = '', `dat` = '-1' WHERE `id` = '"+(C\My_ID + i)+"'"))
 			End If
@@ -550,7 +557,7 @@ Function My_NewActorInstance(A.ActorInstance, Q.Questlog, c.ActionbarData, IsSla
 	End If
 	
 	
-	Result = SQLQuery(hSQL, "SELECT `id` FROM `rc_actorinstance` WHERE `account_id` = '" + AccountID + "' AND `name` = '" + A\Name$ + "'")
+	Result = SQLQuery(hSQL, "SELECT `id` FROM `rc_actorinstance` WHERE `account_id` = '" + AccountID + "' AND `name` = '" + SQLSafe$(A\Name$) + "'")
 		
 	; Fetch the character data and leave if there isn't anything left
 	Row = SQLFetchRow(Result)
