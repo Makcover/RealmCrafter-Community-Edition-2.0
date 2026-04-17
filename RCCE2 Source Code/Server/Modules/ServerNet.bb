@@ -1333,6 +1333,41 @@ Function UpdateNetwork()
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
+						; Movement validation (Speed Hack Protection)
+						If AI\LastMoveUpdate > 0
+							TimePassed# = Float#(MilliSecs() - AI\LastMoveUpdate) / 1000.0
+							If TimePassed# > 0
+								; Calculate max possible distance
+								MaxSpeed# = 1.5
+								If AI\Mount = Null
+									If AI\Attributes\Maximum[SpeedStat] > 0
+										MaxSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+									EndIf
+								Else
+									If AI\Mount\Attributes\Maximum[SpeedStat] > 0
+										MaxSpeed# = 1.5 * (Float#(AI\Mount\Attributes\Value[SpeedStat]) / Float#(AI\Mount\Attributes\Maximum[SpeedStat]))
+									EndIf
+								EndIf
+
+								If AI\IsRunning = True Then MaxSpeed# = MaxSpeed# * 2.0
+
+								; Original engine moves actor by Speed# per frame (approx 30 fps)
+								MaxDist# = (MaxSpeed# * TimePassed# * 35.0) + 5.0 ; 35.0 to be slightly lenient, plus 5.0 absolute buffer
+
+								ActualDist# = Sqr#((NewX# - AI\OldX#)*(NewX# - AI\OldX#) + (NewZ# - AI\OldZ#)*(NewZ# - AI\OldZ#))
+
+								If ActualDist# > MaxDist#
+									; Rubberband player back to old position
+									Pa$ = "M" + RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\OldX#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\OldZ#)
+									Pa$ = Pa$ + RCE_StrFromInt$(0, 1) + RCE_StrFromInt$(0, 1)
+									RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+									AI\LastMoveUpdate = MilliSecs()
+									Goto NextMessage
+								EndIf
+							EndIf
+						EndIf
+						AI\LastMoveUpdate = MilliSecs()
+
 						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
 						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
 						;DistX# = Abs(NewX# - AI\OldX#)
@@ -1523,6 +1558,7 @@ Function UpdateNetwork()
 								AssignRuntimeID(A\Character[Number])
 								Ar.Area = FindArea(A\Character[Number]\Area$)
 								SetArea(A\Character[Number], Ar, 0, -1, -1, A\Character[Number]\X#, A\Character[Number]\Y#, A\Character[Number]\Z#)
+								A\Character[Number]\LastMoveUpdate = MilliSecs()
 								; Run login script
 								ThreadScript("Login", "Main", Handle(A\Character[Number]), 0)
 								; Send action bar data, runtime ID and XP bar level
@@ -2136,6 +2172,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 
