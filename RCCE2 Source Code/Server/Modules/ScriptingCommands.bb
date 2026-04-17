@@ -605,6 +605,7 @@ Function BVM_MOVEACTOR(Param1%, Param2#, Param3#, Param4#, Param5%=0, Param6%=0)
 		Actor\Z# = Param4#
 		Actor\DestX# = Actor\X#
 		Actor\DestZ# = Actor\Z#
+		Actor\LastMoveUpdate = MilliSecs()
 		Pa$ = "M" + RCE_StrFromInt$(Actor\RuntimeID, 2) + RCE_StrFromFloat$(Actor\X#) + RCE_StrFromFloat$(Actor\Y#) + RCE_StrFromFloat$(Actor\Z#)
 		Pa$ = Pa$ + RCE_StrFromInt$(Param5%, 1) + RCE_StrFromInt$(Param6%, 1)
 		AInstance.AreaInstance = Object.AreaInstance(Actor\ServerArea)
@@ -2686,4 +2687,38 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+Function InitScriptingMetadata()
+	; Actors
+	RegisterCommandMetadata("ACTOR", "", "Returns the actor instance running the script", "ActorInstance")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Returns the context actor (target) of the script", "ActorInstance")
+	RegisterCommandMetadata("ACTORX", "Actor:ActorInstance", "Returns actor's X position", "Float")
+	RegisterCommandMetadata("ACTORY", "Actor:ActorInstance", "Returns actor's Y position", "Float")
+	RegisterCommandMetadata("ACTORZ", "Actor:ActorInstance", "Returns actor's Z position", "Float")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:ActorInstance,X:Float,Y:Float,Z:Float", "Teleports an actor to coordinates", "Void")
+	RegisterCommandMetadata("ROTATEACTOR", "Actor:ActorInstance,Yaw:Float", "Sets actor's yaw rotation", "Void")
+
+	; Items & Inventory
+	RegisterCommandMetadata("GIVEITEM", "Actor:ActorInstance,ItemName:String,Amount:Int", "Gives/Takes items from actor", "Void")
+	RegisterCommandMetadata("HASITEM", "Actor:ActorInstance,ItemName:String,Amount:Int", "Checks if actor has items", "Int")
+
+	; Stats
+	RegisterCommandMetadata("ATTRIBUTE", "Actor:ActorInstance,AttrName:String", "Returns attribute value", "Int")
+	RegisterCommandMetadata("SETATTRIBUTE", "Actor:ActorInstance,AttrName:String,Value:Int", "Sets attribute value", "Void")
+
+	; World & Misc
+	RegisterCommandMetadata("OUTPUT", "Actor:ActorInstance,Message:String,R:Int,G:Int,B:Int", "Sends chat message to player", "Void")
+	RegisterCommandMetadata("SAVESTATE", "", "Saves all server data immediately", "Void")
+End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$, True, True)
 End Function
