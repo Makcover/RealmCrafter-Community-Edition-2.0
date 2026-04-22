@@ -605,6 +605,7 @@ Function BVM_MOVEACTOR(Param1%, Param2#, Param3#, Param4#, Param5%=0, Param6%=0)
 		Actor\Z# = Param4#
 		Actor\DestX# = Actor\X#
 		Actor\DestZ# = Actor\Z#
+		Actor\LastMoveUpdate = MilliSecs()
 		Pa$ = "M" + RCE_StrFromInt$(Actor\RuntimeID, 2) + RCE_StrFromFloat$(Actor\X#) + RCE_StrFromFloat$(Actor\Y#) + RCE_StrFromFloat$(Actor\Z#)
 		Pa$ = Pa$ + RCE_StrFromInt$(Param5%, 1) + RCE_StrFromInt$(Param6%, 1)
 		AInstance.AreaInstance = Object.AreaInstance(Actor\ServerArea)
@@ -2390,6 +2391,10 @@ Function BVM_MYSQLFREEROW(Param1%)
 	If MySQL = True Then FreeSQLRow(Param1%)
 End Function
 
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
 Function BVM_SQLACCOUNTID%(Param1%)
 Actor.ActorInstance = Object.ActorInstance(Param1%)
 	If Actor <> Null
@@ -2686,4 +2691,36 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+
+Function InitScriptingMetadata()
+	; Core Actor Commands
+	RegisterCommandMetadata("Actor", "Returns the handle of the actor that owns the current script instance.", "", "Int")
+	RegisterCommandMetadata("ContextActor", "Returns the handle of the context actor for the current script instance.", "", "Int")
+	RegisterCommandMetadata("FindActor", "Finds an actor by name.", "Name:String,Type:Int", "Int")
+	RegisterCommandMetadata("ActorX", "Returns the X coordinate of an actor.", "Actor:Int", "Float")
+	RegisterCommandMetadata("ActorY", "Returns the Y coordinate of an actor.", "Actor:Int", "Float")
+	RegisterCommandMetadata("ActorZ", "Returns the Z coordinate of an actor.", "Actor:Int", "Float")
+	RegisterCommandMetadata("MoveActor", "Moves an actor to a specific location.", "Actor:Int,X:Float,Y:Float,Z:Float", "None")
+	RegisterCommandMetadata("RotateActor", "Rotates an actor.", "Actor:Int,Yaw:Float", "None")
+
+	; Item Commands
+	RegisterCommandMetadata("GiveItem", "Gives an item to an actor.", "Actor:Int,ItemName:String,Amount:Int", "None")
+	RegisterCommandMetadata("HasItem", "Checks if an actor has an item.", "Actor:Int,ItemName:String,Amount:Int", "Int")
+	RegisterCommandMetadata("SpawnItem", "Spawns an item in a zone.", "ItemName:String,Amount:Int,ZoneName:String,X:Float,Y:Float,Z:Float", "None")
+
+	; Quest Commands
+	RegisterCommandMetadata("NewQuest", "Adds a new quest to an actor's quest log.", "Actor:Int,Name:String,Status:String", "None")
+	RegisterCommandMetadata("UpdateQuest", "Updates an existing quest in an actor's quest log.", "Actor:Int,Name:String,Status:String", "None")
+	RegisterCommandMetadata("CompleteQuest", "Marks a quest as complete.", "Actor:Int,Name:String", "None")
+
+	; Messaging Commands
+	RegisterCommandMetadata("Output", "Sends a chat message to a player.", "Actor:Int,Message:String,R:Int,G:Int,B:Int", "None")
+	RegisterCommandMetadata("BubbleOutput", "Displays a chat bubble over an actor.", "Actor:Int,Message:String,R:Int,G:Int,B:Int", "None")
+	RegisterCommandMetadata("ScriptLog", "Writes a message to the server log.", "Message:String", "None")
+
+	; Utility Commands
+	RegisterCommandMetadata("MilliSecs", "Returns the current system time in milliseconds.", "", "Int")
+	RegisterCommandMetadata("Rand", "Returns a random integer within a range.", "Min:Int,Max:Int", "Int")
+	RegisterCommandMetadata("SQLSafe", "Escapes a string for use in SQL queries.", "String:String", "String")
 End Function

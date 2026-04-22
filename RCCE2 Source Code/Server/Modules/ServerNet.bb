@@ -1339,10 +1339,45 @@ Function UpdateNetwork()
 						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
 						;DistZ# = Abs(NewZ# - AI\OldZ#)
 						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+						; Movement anti-cheat
+						Local MaxDist# = 0
+						Local TimeDelta = MilliSecs() - AI\LastMoveUpdate
+						If TimeDelta > 0
+							; Calculate base speed from attributes
+							Local BaseSpeed# = 1.5
+							If AI\Attributes\Maximum[SpeedStat] > 0
+								BaseSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+							EndIf
+
+							; Walking backward is half speed
+							If AI\WalkingBackward Then BaseSpeed# = BaseSpeed# / 2.0
+
+							; Running is double speed
+							If AI\IsRunning Then BaseSpeed# = BaseSpeed# * 2.0
+
+							; Calculate maximum distance allowed (with a small buffer)
+							MaxDist# = (BaseSpeed# * (Float#(TimeDelta) / 33.33)) + 5.0
+
+							; Calculate actual distance moved
+							Local DX# = NewX# - AI\OldX#
+							Local DZ# = NewZ# - AI\OldZ#
+							Local ActualDist# = Sqr#(DX# * DX# + DZ# * DZ#)
+
+							; If distance is too great, rubberband the player
+							If ActualDist# > MaxDist#
+								; Reset to last known good position
+								Pa$ = "M" + RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\X#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\Z#)
+								Pa$ = Pa$ + RCE_StrFromInt$(0, 1) + RCE_StrFromInt$(0, 1)
+								RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+								Goto NextMessage
+							EndIf
+						EndIf
+
 						AI\X# = NewX#
 						AI\Z# = NewZ#
 						AI\OldX# = AI\X#
 						AI\OldZ# = AI\Z#
+						AI\LastMoveUpdate = MilliSecs()
 
 						; Move mount to same position if the player is riding one
 						If AI\Mount <> Null
@@ -2136,6 +2171,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 
