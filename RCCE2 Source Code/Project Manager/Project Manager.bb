@@ -14,8 +14,8 @@ AppTitle "Project Manager"
 ;Include Modules
 Include "Modules\F-UI.bb"
 
-Global GUE_width  = 550
-Global GUE_height = 300
+Global GUE_width  = 800
+Global GUE_height = 500
 
 Global Version$   = "v3.0"
 Global Team$ 	 = "Cysis145, Terrier"
@@ -31,7 +31,7 @@ Splash = LoadImage("Resources\Logo_Splash.bmp")
 ;Resize Images
 ResizeImage LogoTex, 380, 112
 ResizeImage LogoTex2, 100, 67
-ResizeImage Splash, 550, 300
+ResizeImage Splash, 800, 500
 
 ;Folders
 OMF$ = Chr$(34) + "Data\Meshes" + Chr$(34)
