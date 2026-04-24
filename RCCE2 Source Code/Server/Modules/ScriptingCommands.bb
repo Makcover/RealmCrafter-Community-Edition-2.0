@@ -2687,3 +2687,13 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+; Initializes metadata for visual scripting support
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Int", "Context", "Returns the handle of the actor executing the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Int", "Context", "Returns the handle of the target or context actor.")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Int,X:Float,Y:Float,Z:Float", "Void", "Movement", "Teleports an actor to specific coordinates.")
+	RegisterCommandMetadata("GIVEXP", "Actor:Int,Amount:Int", "Void", "Stats", "Awards experience points to an actor.")
+	RegisterCommandMetadata("GIVEITEM", "Actor:Int,ItemName:String,Amount:Int", "Void", "Inventory", "Gives a specific item to an actor.")
+	RegisterCommandMetadata("SCRIPTLOG", "Message:String", "Void", "Utility", "Writes a message to the server log.")
+	RegisterCommandMetadata("OUTPUT", "Actor:Int,Message:String", "Void", "Utility", "Sends a chat message to a specific player.")
+End Function

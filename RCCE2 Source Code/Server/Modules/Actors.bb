@@ -114,7 +114,7 @@ Type ActorInstance
 	Field TradingActor.ActorInstance
 	Field TradeResult$
 	Field Underwater
-	Field IgnoreUpdate
+	Field IgnoreUpdate, LastMoveUpdate
 	; Additional variables used when saving field in MySQL
 	; These store the integer of the first field in each table
 	Field Faction_ID

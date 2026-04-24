@@ -87,9 +87,21 @@ Function My_UpdateThreads()
 End Function
 			
 			
+; Sanitizes string for SQL
+Function SQLSafe$(S$)
+	S$ = Replace$(S$, "\", "\\")
+	S$ = Replace$(S$, "'", "''")
+	Return S$
+End Function
+
 ; Add a new account to the DB
 Function My_AddAccount(User$, Pass$, Email$)
 	
+	; Sanitize inputs
+	User$ = SQLSafe$(User$)
+	Pass$ = SQLSafe$(Pass$)
+	Email$ = SQLSafe$(Email$)
+
 	; Add New Account (Revision: Specifiy fieldnames - Tracers Suggstion)
 	Result = SQLQuery(hSQL,"INSERT INTO `rc_accounts` (`username`,`password`,`email`,`isdm`,`isbanned`) VALUES ('"+User$+"','"+Pass$+"','"+Email$+"','0','0')")
 	
@@ -107,6 +119,9 @@ End Function
 ; Check if an account exists
 Function My_AccountExists(User$)
 	
+	; Sanitize inputs
+	User$ = SQLSafe$(User$)
+
 	; Find the account
 	Result = SQLQuery(hSQL,"SELECT `account_id` FROM `rc_accounts` WHERE `username` LIKE '"+User$+"'")
 	
@@ -154,6 +169,9 @@ Function My_LoadAccount.Account(User$, Pass$, Force)
 	; Reason for failure/success
 	My_Reason = 0
 	
+	; Sanitize inputs
+	User$ = SQLSafe$(User$)
+
 	If hSQL = 0 Then writelog(MainLog, "SQL Stream was terminated! Accounts can not be looked up.")
 	; Find the account
 	Result = SQLQuery(hSQL, "SELECT * FROM `rc_accounts` WHERE `username` = '"+User$+"'")
@@ -353,6 +371,10 @@ End Function
 
 ; Check if an actor exists
 Function My_ActorExists(ActorName$)
+
+	; Sanitize inputs
+	ActorName$ = SQLSafe$(ActorName$)
+
 	; Find the account
 	Result = SQLQuery(hSQL,"SELECT * FROM `rc_actorinstance` WHERE `name` LIKE '"+ActorName$+"'")
 	
@@ -371,6 +393,13 @@ End Function
 ; Save a character
 Function My_SaveActorInstance(A.ActorInstance, Q.QuestLog, C.ActionbarData, IsSlave, AccountID, Parent)
 	
+	; Sanitize inputs
+	Local SArea$ = SQLSafe$(A\Area$)
+	Local SName$ = SQLSafe$(A\Name$)
+	Local STag$ = SQLSafe$(A\Tag$)
+	Local SScript$ = SQLSafe$(A\Script$)
+	Local SDScript$ = SQLSafe$(A\DeathScript$)
+
 	; Slave may not have been saved before
 	If IsSlave Then
 		Result = SQLQuery(hSQL, "SELECT `id` FROM `rc_actorinstance` WHERE `id` = '"+A\My_Id+"'")
@@ -381,7 +410,7 @@ Function My_SaveActorInstance(A.ActorInstance, Q.QuestLog, C.ActionbarData, IsSl
 	End If
 	
 	; Update their instance, long query :)
-	FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_actorinstance` SET `actorid` = '"+A\Actor\ID+"', `area` = '"+A\Area$+"',`name` = '"+A\Name$+"',`tag` = '"+A\Tag$+"',`teamid` = '"+A\TeamID%+"',`x` = '"+A\X#+"',`y` = '"+A\Y#+"',`z` = '"+A\Z#+"',`gender` = '"+A\Gender+"',`xp` = '"+A\XP+"',`level` = '"+A\Level+"',`face` = '"+A\FaceTex+"',`hair` = '"+A\Hair+"',`beard` = '"+A\Beard+"',`body` = '"+A\BodyTex+"',`script` = '"+A\Script$+"',`dscript` = '"+A\DeathScript$+"',`rep` = '"+A\Reputation+"',`gold` = '"+A\Gold+"',`slaves` = '"+A\NumberOfSlaves+"',`homefaction` = '"+A\HomeFaction+"', `isslave` = '"+IsSlave+"', `slot` = '"+Parent+"', `xpbarlev` = '"+A\XPBarLevel+"' WHERE `id` = '"+A\My_ID+"'"))
+	FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_actorinstance` SET `actorid` = '"+A\Actor\ID+"', `area` = '"+SArea$+"',`name` = '"+SName$+"',`tag` = '"+STag$+"',`teamid` = '"+A\TeamID%+"',`x` = '"+A\X#+"',`y` = '"+A\Y#+"',`z` = '"+A\Z#+"',`gender` = '"+A\Gender+"',`xp` = '"+A\XP+"',`level` = '"+A\Level+"',`face` = '"+A\FaceTex+"',`hair` = '"+A\Hair+"',`beard` = '"+A\Beard+"',`body` = '"+A\BodyTex+"',`script` = '"+SScript$+"',`dscript` = '"+SDScript$+"',`rep` = '"+A\Reputation+"',`gold` = '"+A\Gold+"',`slaves` = '"+A\NumberOfSlaves+"',`homefaction` = '"+A\HomeFaction+"', `isslave` = '"+IsSlave+"', `slot` = '"+Parent+"', `xpbarlev` = '"+A\XPBarLevel+"' WHERE `id` = '"+A\My_ID+"'"))
 	
 	; Update their attributes
 	For i = 0 To 39
@@ -513,11 +542,11 @@ Function My_NewActorInstance(A.ActorInstance, Q.Questlog, c.ActionbarData, IsSla
 	BBSetFloat(byc,2,A\Z#)
 	
 	; Set Strings
-	BBSetStr(byc,0,A\Area$)
-	BBSetStr(byc,1,A\Name$)
-	BBSetStr(byc,2,A\Tag$)
-	BBSetStr(byc,3,A\Script$)
-	BBSetStr(byc,4,A\DeathScript$)
+	BBSetStr(byc,0,SQLSafe$(A\Area$))
+	BBSetStr(byc,1,SQLSafe$(A\Name$))
+	BBSetStr(byc,2,SQLSafe$(A\Tag$))
+	BBSetStr(byc,3,SQLSafe$(A\Script$))
+	BBSetStr(byc,4,SQLSafe$(A\DeathScript$))
 	
 	; Set Counter
 	f = 15
