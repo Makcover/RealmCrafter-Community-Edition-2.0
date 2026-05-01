@@ -214,6 +214,9 @@ Function BVM_InitStringConst_BVM_MAIN_CMD_SET_DEF_$()
 	s = s + "Function MYSQLGETVAR<BVM_MYSQLGETVAR>$(PARAM1%,PARAM2$)"+Chr(10)
 	s = s + "Function MYSQLFREEQUERY<BVM_MYSQLFREEQUERY>(PARAM1%)"+Chr(10)
 	s = s + "Function MYSQLFREEROW<BVM_MYSQLFREEROW>(PARAM1%)"+Chr(10)
+	s = s + "Function SQLSAFE<BVM_SQLSAFE>$(PARAM1$)"+Chr(10)
+	s = s + "Function GETMILLISECS<BVM_GETMILLISECS>%()"+Chr(10)
+	s = s + "Function LOG<BVM_LOG>(PARAM1$)"+Chr(10)
 	s = s + "Function SQLACCOUNTID<BVM_SQLACCOUNTID>%(PARAM1%)"+Chr(10)
 	s = s + "Function SQLACTORID<BVM_SQLACTORID>%(PARAM1%)"+Chr(10)
 	s = s + "Function GETRUNTIMEID<BVM_GETRUNTIMEID>%(PARAM1%)"+Chr(10)
@@ -1683,6 +1686,14 @@ Function BVM_Invoke%(withTimeOut% = 0)
 				WriteString(iparam0%, sparam1$)
 			Case 576
 				BVM_PushInt(BVM_YEAR())
+			Case 579
+				sparam0$ = BVM_PopString()
+				BVM_PushString(BVM_SQLSAFE(sparam0$))
+			Case 580
+				BVM_PushInt(BVM_GETMILLISECS())
+			Case 581
+				sparam0$ = BVM_PopString()
+				BVM_LOG(sparam0$)
 			Case 577
 				iparam1% = BVM_PopInt()
 				sparam0$ = BVM_PopString()
