@@ -1333,6 +1333,55 @@ Function UpdateNetwork()
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
+						; --- ANTI-CHEAT: Speed Hack Validation ---
+						TimeDiff% = MilliSecs() - AI\LastMoveUpdate
+						; Initialize LastMoveUpdate if it's the first update
+						If AI\LastMoveUpdate = 0 Then AI\LastMoveUpdate = MilliSecs() - 100 : TimeDiff = 100
+
+						; Only validate if more than 100ms has passed to account for network jitter
+						If TimeDiff% >= 100
+							; Calculate max allowed distance based on actor speed
+							; Base speed is 1.5 units per world update (approx 33ms)
+							; MaxSpeed# = 1.5 * (SpeedAttribute / MaxSpeedAttribute)
+							Speed# = 1.5
+							If AI\Attributes\Maximum[SpeedStat] > 0
+								Speed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+							EndIf
+
+							; Adjust for running (2.0x) and backward walking (0.5x)
+							If AI\IsRunning = True Then Speed# = Speed# * 2.0
+							If AI\WalkingBackward = True Then Speed# = Speed# * 0.5
+
+							; Calculate distance traveled
+							DistX# = NewX# - AI\OldX#
+							DistZ# = NewZ# - AI\OldZ#
+							TravelDistSquared# = (DistX# * DistX#) + (DistZ# * DistZ#)
+
+							; Max allowed distance per millisecond, scaled by time elapsed
+							; Adding a small buffer (5.0 units) for latency spikes
+							MaxDist# = (Speed# / 33.33) * Float#(TimeDiff%) + 5.0
+							MaxDistSquared# = MaxDist# * MaxDist#
+
+							; If traveling faster than allowed
+							If TravelDistSquared# > MaxDistSquared#
+								; Violation detected! Rubberband player back
+								Pa$ = "M" + RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\OldX#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\OldZ#)
+								Pa$ = Pa$ + RCE_StrFromInt$(0, 1) + RCE_StrFromInt$(0, 1)
+								RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+
+								; Reset update timer to avoid immediate re-trigger
+								AI\LastMoveUpdate = MilliSecs()
+								AI\IgnoreUpdate = 1 ; Temporarily ignore updates until client confirms reposition
+
+								; Log violation
+								WriteLog(MainLog, "Anti-Cheat: Speed hack detected for actor " + AI\Name$ + "! Distance: " + Sqr#(TravelDistSquared#) + " Max: " + MaxDist#)
+								Goto NextMessage
+							EndIf
+
+							AI\LastMoveUpdate = MilliSecs()
+						EndIf
+						; --- END ANTI-CHEAT ---
+
 						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
 						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
 						;DistX# = Abs(NewX# - AI\OldX#)
@@ -1521,6 +1570,7 @@ Function UpdateNetwork()
 								SetLoginStatus(A, Number)
 								A\Character[Number]\RNID = M\FromID
 								AssignRuntimeID(A\Character[Number])
+								A\Character[Number]\LastMoveUpdate = MilliSecs()
 								Ar.Area = FindArea(A\Character[Number]\Area$)
 								SetArea(A\Character[Number], Ar, 0, -1, -1, A\Character[Number]\X#, A\Character[Number]\Y#, A\Character[Number]\Z#)
 								; Run login script
@@ -2136,6 +2186,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 
