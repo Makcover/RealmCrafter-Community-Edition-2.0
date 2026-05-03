@@ -39,6 +39,7 @@ Include "Modules\Projectiles.bb"          ; Projectiles module
 Include "Modules\Spells.bb"               ; Spells (abilities) module
 Include "Modules\briskvm.bb"
 Include "Modules\Actors.bb"               ; Actors module
+Include "Modules\MySQL.bb"				  ; MySQL functions
 Include "Modules\Inventories.bb"          ; Inventory module
 Include "Modules\ServerAreas.bb"          ; Areas module
 Include "Modules\Scripting.bb"            ; Script language module
@@ -48,7 +49,6 @@ Include "Modules\GameServer.bp"           ; Game server module
 Include "Modules\UpdatesServer.bp"        ; Updates server module
 Include "Modules\Packets.bb"              ; Packet types module
 Include "Modules\ServerNet.bb"            ; Server specific network module
-Include "Modules\MySQL.bb"				  ; MySQL functions
 
 ; Variables -------------------------------------------------------------------------------------------------------------------------
 
@@ -95,6 +95,7 @@ Global CombatDelay, CombatFormula
 Global CombatRatingAdjust ; How much is an actor's rating with a faction reduced after killing a member?
 Global AllowAccountCreation ; Is the client allowed to create new accounts?
 Global RequireMemorise ; Must actors memorise abilities before using them?
+Global OfflineMode ; Local/Single player mode
 
 ;*****************************************************************************
 ; Client Cam Range is 500
@@ -160,6 +161,7 @@ If Number = -1 Then RuntimeError("Could not open Data\Server Data\Projectiles.da
 Number = LoadAccounts() : WriteLog(MainLog, "Loaded " + Str$(Number) + " accounts...")
 Number = LoadScripts() : WriteLog(MainLog, "Loaded " + Str$(Number) + " scripts...")
 Number = CompileModules(): WriteLog(MainLog, "Compiled " + Str$(Number) + " Modules...")
+InitScriptingMetadata()
 Result = LoadSuperGlobals("Data\Server Data\Superglobals.dat") : WriteLog(MainLog, "Loaded superglobal variables...")
 ; Load zones
 Dir = ReadDir("Data\Server Data\Areas")
@@ -207,6 +209,7 @@ If F = 0 Then RuntimeError("Could not open Data\Server Data\Misc.dat!")
 	ServerPort = ReadInt(F)
 	If ServerPort = 0 Then ServerPort = 25000
 	RequireMemorise = ReadByte(F)
+	If Not Eof(F) Then OfflineMode = ReadByte(F)
 CloseFile(F)
 WriteLog(MainLog, "Loaded misc options...")
 Result = LoadEnvironment()
@@ -238,8 +241,8 @@ Next
 ; Startup script if present
 ThreadScript("Startup", "Main", 0, 0)
 
-; Unlock server if commandline argument present
-If Instr(Upper$(CommandLine$()), "-UNLOCK") > 0
+; Unlock server if commandline argument present or offline mode set
+If Instr(Upper$(CommandLine$()), "-UNLOCK") > 0 Or OfflineMode = True
 	ServerLocked = False
 
 	WriteLog(MainLog, "Updates Server Unlocked", True, True)

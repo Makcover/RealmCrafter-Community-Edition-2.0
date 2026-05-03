@@ -605,6 +605,7 @@ Function BVM_MOVEACTOR(Param1%, Param2#, Param3#, Param4#, Param5%=0, Param6%=0)
 		Actor\Z# = Param4#
 		Actor\DestX# = Actor\X#
 		Actor\DestZ# = Actor\Z#
+		Actor\LastMoveUpdate = MilliSecs()
 		Pa$ = "M" + RCE_StrFromInt$(Actor\RuntimeID, 2) + RCE_StrFromFloat$(Actor\X#) + RCE_StrFromFloat$(Actor\Y#) + RCE_StrFromFloat$(Actor\Z#)
 		Pa$ = Pa$ + RCE_StrFromInt$(Param5%, 1) + RCE_StrFromInt$(Param6%, 1)
 		AInstance.AreaInstance = Object.AreaInstance(Actor\ServerArea)
@@ -2686,4 +2687,37 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+
+Function InitScriptingMetadata()
+    ; Registration of engine command metadata for visual scripting support
+    RegisterCommandMetadata("ACTOR", "", "Returns the handle of the actor executing the script.", "Actor")
+    RegisterCommandMetadata("CONTEXTACTOR", "", "Returns the handle of the target actor of the script.", "Actor")
+    RegisterCommandMetadata("FINDACTOR", "Name:String,Type:Int", "Finds an actor instance by name.", "Actor")
+    RegisterCommandMetadata("KILLACTOR", "Actor:Int,Killer:Int", "Kills the specified actor.", "Actor")
+    RegisterCommandMetadata("MOVEACTOR", "Actor:Int,X:Float,Y:Float,Z:Float,Jump:Int,Walk:Int", "Moves an actor to a position.", "Actor")
+    RegisterCommandMetadata("ROTATEACTOR", "Actor:Int,Yaw:Float", "Rotates an actor.", "Actor")
+    RegisterCommandMetadata("SPAWN", "ID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int", "Spawns an NPC.", "World")
+    RegisterCommandMetadata("GIVEITEM", "Actor:Int,ItemName:String,Amount:Int", "Gives an item to an actor.", "Inventory")
+    RegisterCommandMetadata("HASITEM", "Actor:Int,ItemName:String,Amount:Int", "Checks if an actor has an item.", "Inventory")
+    RegisterCommandMetadata("OUTPUT", "Actor:Int,Message:String,R:Int,G:Int,B:Int", "Sends a chat message to a player.", "UI")
+    RegisterCommandMetadata("WARP", "Actor:Int,Zone:String,Portal:String,Instance:Int", "Teleports an actor to a zone.", "World")
+    RegisterCommandMetadata("GIVEXP", "Actor:Int,Amount:Int,IgnoreParty:Int", "Gives experience points to an actor.", "Stats")
+    RegisterCommandMetadata("SETATTRIBUTE", "Actor:Int,Name:String,Value:Int", "Sets an actor's attribute value.", "Stats")
+    RegisterCommandMetadata("SQLSAFE", "Input:String", "Sanitizes a string for SQL queries.", "Utility")
+    RegisterCommandMetadata("GETMILLISECS", "", "Returns the current system time in milliseconds.", "Utility")
+    RegisterCommandMetadata("LOG", "Message:String", "Writes a message to the server log.", "Utility")
+End Function
+
+; New utility commands for visual scripting and debugging
+Function BVM_SQLSAFE$(Param1$)
+    Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+    Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+    WriteLog(MainLog, "Script Log: " + Param1$, True, True)
 End Function
