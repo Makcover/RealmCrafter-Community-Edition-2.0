@@ -1,6 +1,22 @@
 ; Realm Crafter BVM Scripting command module by William "Mr.Bill" Steelhammer
 ; Most commands ported from Rob William' Scrpting Mosule
 
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Int", "Returns the handle of the actor that executed the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Int", "Returns the handle of the target/context actor.")
+	RegisterCommandMetadata("FINDACTOR", "Name:String,Type:Int", "Int", "Finds an actor by name. Type 1=Player, 2=NPC, 3=Both.")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Int,X:Float,Y:Float,Z:Float", "None", "Teleports an actor to coordinates.")
+	RegisterCommandMetadata("ROTATEACTOR", "Actor:Int,Yaw:Float", "None", "Rotates an actor.")
+	RegisterCommandMetadata("ANIMATEACTOR", "Actor:Int,Anim:String,Speed:Float,Mode:Int", "None", "Plays an animation on an actor.")
+	RegisterCommandMetadata("GIVEITEM", "Actor:Int,Item:String,Amount:Int", "None", "Gives an item to an actor. Negative amount takes it.")
+	RegisterCommandMetadata("HASITEM", "Actor:Int,Item:String,Amount:Int", "Int", "Checks if an actor has an item.")
+	RegisterCommandMetadata("GIVEXP", "Actor:Int,Amount:Int,Show:Int", "None", "Gives experience points to an actor.")
+	RegisterCommandMetadata("SETATTRIBUTE", "Actor:Int,Attr:String,Value:Int", "None", "Sets an actor's attribute value.")
+	RegisterCommandMetadata("GETMILLISECS", "", "Int", "Returns the current system time in milliseconds.")
+	RegisterCommandMetadata("LOG", "Message:String", "None", "Logs a message to the server log.")
+	RegisterCommandMetadata("SQLSAFE", "Input:String", "String", "Sanitizes a string for use in SQL queries.")
+End Function
+
 Function BVM_ACTOR%()
 	SI.ScriptInstance = Object.ScriptInstance(hSI%)
 	If SI <> Null
@@ -594,6 +610,7 @@ Function BVM_ROTATEACTOR(Param1%, Param2#)
 			If A2\RNID > 0 Then RCE_Send(Host, A2\RNID, P_RepositionActor, Pa$, True)
 			A2 = A2\NextInZone
 		Wend
+		Actor\LastMoveUpdate = MilliSecs()
 	EndIf
 End Function
 
@@ -2388,6 +2405,18 @@ End Function
 
 Function BVM_MYSQLFREEROW(Param1%)
 	If MySQL = True Then FreeSQLRow(Param1%)
+End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
 End Function
 
 Function BVM_SQLACCOUNTID%(Param1%)
