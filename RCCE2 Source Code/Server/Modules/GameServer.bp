@@ -272,7 +272,7 @@ Function ActorAttack(A1.ActorInstance, A2.ActorInstance)
 				; Fixed function
 				If CombatFormula <> 4
 					; In range?
-					CheckDist# = A1\Inventory\Items[SlotI_Weapon]\Item\Range# + A1\Actor\Radius# + A2\Actor\Radius#
+					CheckDist# = A1\Inventory\Items[SlotI_Weapon]\Item\Range# + A1\Actor\Radius# + A2\Actor\Radius# + 5.0 ; Latency buffer
 					If Dist# > CheckDist# * CheckDist# Then Return False
 
 					; Tell other players in the same area
@@ -328,7 +328,7 @@ Function ActorAttack(A1.ActorInstance, A2.ActorInstance)
 	If A1\FactionRatings[A2\HomeFaction] > 150 Then Return False
 
 	; Check distance is acceptable
-	CheckDist# = 7.0 + A1\Actor\Radius# + A2\Actor\Radius#
+	CheckDist# = 7.0 + A1\Actor\Radius# + A2\Actor\Radius# + 2.0 ; Latency buffer
 	If Dist# > CheckDist# * CheckDist# Then Return False
 
 	; Store time of attack
@@ -985,6 +985,9 @@ Function SetArea(A.ActorInstance, Ar.Area, Instance, Waypoint = -1, Portal = 0, 
 
 	; Warp mount first
 	If A\Mount <> Null Then SetArea(A\Mount, Ar, Instance, Waypoint, Portal)
+
+	; Reset move timer to prevent speed detection on warp
+	A\LastMoveUpdate = MilliSecs()
 
 	; Warp pets
 	If OldAr <> Null
