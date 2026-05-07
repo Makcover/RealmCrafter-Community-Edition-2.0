@@ -71,6 +71,33 @@ Type ScriptInstance
 	Field Thread%
 End Type
 
+; Scripting Metadata System
+Type ScriptCommandMetadata
+	Field Name$
+	Field Parameters$ ; Format: "Name:Type,Name:Type"
+	Field Description$
+End Type
+
+Function RegisterCommandMetadata(Name$, Params$, Desc$)
+	Local M.ScriptCommandMetadata = New ScriptCommandMetadata
+	M\Name = Name$
+	M\Parameters = Params$
+	M\Description = Desc$
+End Function
+
+Function InitScriptingMetadata()
+	; Core Actor commands
+	RegisterCommandMetadata("ACTOR", "", "Returns the actor instance handle for the current script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Returns the context actor handle (e.g. target of an interaction).")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Int,X:Float,Y:Float,Z:Float", "Moves an actor to a specific coordinate.")
+	RegisterCommandMetadata("GIVEITEM", "Actor:Int,ItemName:String,Amount:Int", "Gives or takes items from an actor.")
+
+	; New Utility commands
+	RegisterCommandMetadata("SQLSAFE", "String:String", "Sanitizes a string for SQL queries.")
+	RegisterCommandMetadata("GETMILLISECS", "", "Returns the current system time in milliseconds.")
+	RegisterCommandMetadata("LOG", "Message:String", "Logs a message to the server's main log.")
+End Function
+
 ; Maps a script and places it on the execution stack
 Function RunScript(SS.ScriptSource, Func$, AI.ActorInstance, AIContext.ActorInstance, Param$ = "")
 	; This function maps the module to the execution context in preperation to being run
