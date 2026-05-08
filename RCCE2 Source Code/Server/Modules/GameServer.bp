@@ -271,8 +271,8 @@ Function ActorAttack(A1.ActorInstance, A2.ActorInstance)
 			If A1\Inventory\Items[SlotI_Weapon]\ItemHealth > 0
 				; Fixed function
 				If CombatFormula <> 4
-					; In range?
-					CheckDist# = A1\Inventory\Items[SlotI_Weapon]\Item\Range# + A1\Actor\Radius# + A2\Actor\Radius#
+					; In range? (Anti-Cheat: Authoritative range check with latency buffer)
+					CheckDist# = A1\Inventory\Items[SlotI_Weapon]\Item\Range# + A1\Actor\Radius# + A2\Actor\Radius# + 5.0 ; 5.0 unit latency buffer
 					If Dist# > CheckDist# * CheckDist# Then Return False
 
 					; Tell other players in the same area
@@ -327,8 +327,8 @@ Function ActorAttack(A1.ActorInstance, A2.ActorInstance)
 	; Check faction ratings
 	If A1\FactionRatings[A2\HomeFaction] > 150 Then Return False
 
-	; Check distance is acceptable
-	CheckDist# = 7.0 + A1\Actor\Radius# + A2\Actor\Radius#
+	; Check distance is acceptable (Anti-Cheat: Authoritative melee range check)
+	CheckDist# = 7.0 + A1\Actor\Radius# + A2\Actor\Radius# + 2.0 ; 2.0 unit latency buffer
 	If Dist# > CheckDist# * CheckDist# Then Return False
 
 	; Store time of attack
@@ -1014,6 +1014,10 @@ Function SetArea(A.ActorInstance, Ar.Area, Instance, Waypoint = -1, Portal = 0, 
 		EndIf
 		If Ar = GameArea Then AddGadgetItem(Game\PlayersList, A\Name$ + " (" + Str$(Instance) + ")")
 	EndIf
+
+	; Reset move timer on area change to prevent false anti-cheat detection
+	A\LastMoveUpdate = MilliSecs()
+	A\IgnoreUpdate = 1
 
 	; If old and new zones are different
 	; Added 'Or A\ServerArea = 0' to combat occasional non updating ServerArea when loggin in.
