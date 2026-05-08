@@ -605,6 +605,8 @@ Function BVM_MOVEACTOR(Param1%, Param2#, Param3#, Param4#, Param5%=0, Param6%=0)
 		Actor\Z# = Param4#
 		Actor\DestX# = Actor\X#
 		Actor\DestZ# = Actor\Z#
+		Actor\LastMoveUpdate = MilliSecs()
+		Actor\IgnoreUpdate = 1
 		Pa$ = "M" + RCE_StrFromInt$(Actor\RuntimeID, 2) + RCE_StrFromFloat$(Actor\X#) + RCE_StrFromFloat$(Actor\Y#) + RCE_StrFromFloat$(Actor\Z#)
 		Pa$ = Pa$ + RCE_StrFromInt$(Param5%, 1) + RCE_StrFromInt$(Param6%, 1)
 		AInstance.AreaInstance = Object.AreaInstance(Actor\ServerArea)
@@ -2390,6 +2392,20 @@ Function BVM_MYSQLFREEROW(Param1%)
 	If MySQL = True Then FreeSQLRow(Param1%)
 End Function
 
+Function BVM_GETMILLISECS%()
+	Result% = MilliSecs()
+Return Result%
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Result$ = SQLSafe$(Param1$)
+Return Result$
+End Function
+
 Function BVM_SQLACCOUNTID%(Param1%)
 Actor.ActorInstance = Object.ActorInstance(Param1%)
 	If Actor <> Null
@@ -2686,4 +2702,19 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Returns the handle of the actor that triggered the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Returns the handle of the secondary actor in the script context (e.g., a trader or target).")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Handle,X:Float,Y:Float,Z:Float,Running:Int,Backward:Int", "Moves an actor to a specific position.")
+	RegisterCommandMetadata("GIVEITEM", "Actor:Handle,ItemName:String,Amount:Int", "Gives or takes items from an actor.")
+	RegisterCommandMetadata("HASITEM", "Actor:Handle,ItemName:String,Amount:Int", "Checks if an actor has a certain amount of an item.")
+	RegisterCommandMetadata("OUTPUT", "Actor:Handle,Message:String,R:Int,G:Int,B:Int", "Sends a chat message to a player.")
+	RegisterCommandMetadata("KILLACTOR", "Victim:Handle,Killer:Handle", "Kills an actor.")
+	RegisterCommandMetadata("SPAWN", "ActorID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int", "Spawns a new NPC actor.")
+	RegisterCommandMetadata("WARP", "Actor:Handle,Zone:String,Portal:String,Instance:Int", "Warps an actor to a specific zone and portal.")
+	RegisterCommandMetadata("GETMILLISECS", "", "Returns current system milliseconds.")
+	RegisterCommandMetadata("LOG", "Message:String", "Writes a message to the server log.")
+	RegisterCommandMetadata("SQLSAFE", "Input:String", "Sanitizes a string for use in SQL queries.")
 End Function

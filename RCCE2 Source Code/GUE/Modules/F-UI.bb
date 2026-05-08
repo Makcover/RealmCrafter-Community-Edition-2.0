@@ -1106,48 +1106,48 @@ Global SC_WHITE											= FUI_RGBToInt( 255, 255, 255 )
 
 Global SC_MASK											= FUI_RGBToInt( 255, 0, 0 )
 
-Global SC_FORM											= 0
-Global SC_FORM_BORDER									= 0
-Global SC_TITLEBAR										= 0
-Global SC_TITLEBAR_TEXT									= 0
-Global SC_MENUBAR										= 0
-Global SC_MENUBAR_BORDER								= 0
-Global SC_STATUSBAR										= 0
-Global SC_STATUSBAR_TEXT								= 0
-Global SC_STATUSBAR_BORDER								= 0
+Global SC_FORM											= $FF2D2D30
+Global SC_FORM_BORDER									= $FF3F3F46
+Global SC_TITLEBAR										= $FF007ACC
+Global SC_TITLEBAR_TEXT									= $FFDCDCDC
+Global SC_MENUBAR										= $FF2D2D30
+Global SC_MENUBAR_BORDER								= $FF3F3F46
+Global SC_STATUSBAR										= $FF2D2D30
+Global SC_STATUSBAR_TEXT								= $FFDCDCDC
+Global SC_STATUSBAR_BORDER								= $FF3F3F46
 
-Global SC_MENUTITLE										= 0
-Global SC_MENUTITLE_OVER								= 0
-Global SC_MENUTITLE_SEL									= 0
-Global SC_MENUTITLE_TEXT								= 0
-Global SC_MENUTITLE_TEXT_OVER							= 0
-Global SC_MENUTITLE_TEXT_SEL							= 0
-Global SC_MENUTITLE_BORDER								= 0
-Global SC_MENUTITLE_BORDER_OVER							= 0
-Global SC_MENUTITLE_BORDER_SEL							= 0
+Global SC_MENUTITLE										= $FF2D2D30
+Global SC_MENUTITLE_OVER								= $FF3E3E42
+Global SC_MENUTITLE_SEL									= $FF007ACC
+Global SC_MENUTITLE_TEXT								= $FFDCDCDC
+Global SC_MENUTITLE_TEXT_OVER							= $FFDCDCDC
+Global SC_MENUTITLE_TEXT_SEL							= $FFDCDCDC
+Global SC_MENUTITLE_BORDER								= $FF3F3F46
+Global SC_MENUTITLE_BORDER_OVER							= $FF3F3F46
+Global SC_MENUTITLE_BORDER_SEL							= $FF3F3F46
 
-Global SC_MENUITEM										= 0
-Global SC_MENUITEM_OVER									= 0
-Global SC_MENUITEM_SEL									= 0
-Global SC_MENUITEM_TEXT									= 0
-Global SC_MENUITEM_TEXT_OVER							= 0
-Global SC_MENUITEM_TEXT_SEL								= 0
-Global SC_MENUITEM_BORDER								= 0
-Global SC_MENUITEM_BORDER_OVER							= 0
-Global SC_MENUITEM_BORDER_SEL							= 0
+Global SC_MENUITEM										= $FF2D2D30
+Global SC_MENUITEM_OVER									= $FF3E3E42
+Global SC_MENUITEM_SEL									= $FF007ACC
+Global SC_MENUITEM_TEXT									= $FFDCDCDC
+Global SC_MENUITEM_TEXT_OVER							= $FFDCDCDC
+Global SC_MENUITEM_TEXT_SEL								= $FFDCDCDC
+Global SC_MENUITEM_BORDER								= $FF3F3F46
+Global SC_MENUITEM_BORDER_OVER							= $FF3F3F46
+Global SC_MENUITEM_BORDER_SEL							= $FF3F3F46
 
-Global SC_MENUDROPDOWN									= 0
-Global SC_MENUDROPDOWN_BORDER							= 0
-Global SC_MENUDROPDOWN_STRIP							= 0
+Global SC_MENUDROPDOWN									= $FF2D2D30
+Global SC_MENUDROPDOWN_BORDER							= $FF3F3F46
+Global SC_MENUDROPDOWN_STRIP							= $FF3F3F46
 
-Global SC_TOOLTIP										= 0
-Global SC_TOOLTIP_BORDER								= 0
-Global SC_TOOLTIP_TEXT									= 0
+Global SC_TOOLTIP										= $FF2D2D30
+Global SC_TOOLTIP_BORDER								= $FF3F3F46
+Global SC_TOOLTIP_TEXT									= $FFDCDCDC
 
-Global SC_GADGET										= 0
-Global SC_GADGET_TEXT									= 0
-Global SC_GADGET_COLOR									= 0
-Global SC_GADGET_COLOR_TEXT								= 0
+Global SC_GADGET										= $FF3F3F46
+Global SC_GADGET_TEXT									= $FFDCDCDC
+Global SC_GADGET_COLOR									= $FF2D2D30
+Global SC_GADGET_COLOR_TEXT								= $FFDCDCDC
 Global SC_GADGET_BORDER									= 0
 
 Global SC_INPUT											= 0
@@ -1165,12 +1165,12 @@ Global SC_VIEW_BORDER_SEL								= 0
 Global SKIN_ENABLED									= False
 Global SKIN_PATH$									= "skins\default\"
 
-Global FONT_WINDOW_FACE$							= "Arial"
-Global FONT_WINDOW_SIZE								= 14
-Global FONT_MENU_FACE$								= "Arial"
-Global FONT_MENU_SIZE								= 14
-Global FONT_GADGET_FACE$							= "Arial"
-Global FONT_GADGET_SIZE								= 14
+Global FONT_WINDOW_FACE$							= "Segoe UI"
+Global FONT_WINDOW_SIZE								= 16
+Global FONT_MENU_FACE$								= "Segoe UI"
+Global FONT_MENU_SIZE								= 16
+Global FONT_GADGET_FACE$							= "Segoe UI"
+Global FONT_GADGET_SIZE								= 16
 
 Global WINDOW_BORDER								= True
 
@@ -4234,7 +4234,7 @@ End Function
 ;#End Region
 
 ;#Region ---------- Create Gadgets -------------
-Function FUI_Window( X, Y, W, H, Caption$="Window", Icon$=0, Flags=WS_TITLEBAR Or WS_ALLBUTTONS, Buttons=0 )
+Function FUI_Window( X, Y, W, H, Caption$="Window", Icon$=0, Flags=WS_TITLEBAR Or WS_ALLBUTTONS, Buttons=0 ) ;[001]
 	
 	gad.Window				= New Window
 	
@@ -8823,7 +8823,7 @@ Function FUI_BuildImageBox( gad.ImageBox )
 	EndIf
 	
 	If (gad\Flags And CS_BORDER) = CS_BORDER
-		FUI_SetColor SC_GADGET_BORDER
+		FUI_SetColor SC_GADGET ;[####]
 		Rect 0, 0, gad\W, gad\H, 0
 	EndIf
 	
@@ -13769,7 +13769,7 @@ Function FUI_UpdateSpinner( ID )
 						
 						If gad\Key <> 0
 							;Numeric
-							If Chr( gad\Key ) >= 0 And Chr( gad\Key ) <= 9
+							If Chr( gad\Key ) >= "0" And Chr( gad\Key ) <= "9"
 								Caption$ = Mid( gad\Caption, 1, SX ) + Chr( gad\Key ) + Mid( gad\Caption, EX + 1 )
 								gad\Caption = Caption
 								If gad\DType = DTYPE_INTEGER
@@ -16604,18 +16604,25 @@ Function FUI_Initialise( W, H, D, M, Resizable=False, Border=True, Caption$="", 
 	EndIf
 	
 	app\Cam			= CreateCamera(  )
-	;Sharpen GUE text cysis145
-	;MoveEntity	(App\Cam, 0, 0, -100000)
-	MoveEntity	(App\Cam, 0, 0, -500)
 	
-	app\Pivot		= CreatePivot( app\Cam )
-	app\Aspect		= Float( H ) / W
-	app\Scale		= 2.0 / W
-	
-	app\currentFONT	= New FONT
-	;Fixed camera bug in zone editor cysis145
-	CameraRange app\Cam, 0.9, 10
-	
+ ;###########################################################################
+; Edited by clan_fd Mar 12, 2014
+; Helps sharpen GUE text
+;MoveEntity (App\Cam, 0, 0, -10000)
+MoveEntity (App\Cam, 0, 0, -500)
+; End edit
+;###########################################################################
+app\Pivot = CreatePivot( app\Cam )
+app\Aspect = Float( H ) / W
+app\Scale = 2.0 / W
+app\currentFONT = New FONT
+;#######################################################
+; Edited by clan_fd Mar 12, 2014
+; Helps fix some problems due to editing MoveEntity parameters above
+CameraRange app\Cam, 0.9, 10
+; End edit
+;#######################################################
+
 	CameraClsColor app\Cam, 100, 120, 200
 	ClearTextureFilters
 	AmbientLight 255, 255, 255
@@ -22871,10 +22878,16 @@ End Function
 
 ;#Region ---------- Skin Functions -------------
 Function FUI_SkinDefaults(  )
-
-	col = FUI_RGBToInt( 34, 108, 170 )
 	
-	;Colors
+;############################################################ [001]
+; Edited by clan_fd Mar 12, 2014
+; Change GUI color from red to blue
+; col = FUI_RGBToInt( 158, 11, 14 )
+col = FUI_RGBToInt( 34, 108, 170 )
+; End edit
+;############################################################
+
+;Colors
 	SC_FORM										= FUI_RGBToInt( 51, 51, 51 ) ;Title Bar [230, 230, 230]
 	SC_FORM_BORDER								= FUI_RGBToInt( 0, 0, 0 ) ; Main Window Border
 	SC_TITLEBAR									= col

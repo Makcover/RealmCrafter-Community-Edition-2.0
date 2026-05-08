@@ -1106,48 +1106,48 @@ Global SC_WHITE											= FUI_RGBToInt( 255, 255, 255 )
 
 Global SC_MASK											= FUI_RGBToInt( 255, 0, 0 )
 
-Global SC_FORM											= 0
-Global SC_FORM_BORDER									= 0
-Global SC_TITLEBAR										= 0
-Global SC_TITLEBAR_TEXT									= 0
-Global SC_MENUBAR										= 0
-Global SC_MENUBAR_BORDER								= 0
-Global SC_STATUSBAR										= 0
-Global SC_STATUSBAR_TEXT								= 0
-Global SC_STATUSBAR_BORDER								= 0
+Global SC_FORM											= $FF2D2D30
+Global SC_FORM_BORDER									= $FF3F3F46
+Global SC_TITLEBAR										= $FF007ACC
+Global SC_TITLEBAR_TEXT									= $FFDCDCDC
+Global SC_MENUBAR										= $FF2D2D30
+Global SC_MENUBAR_BORDER								= $FF3F3F46
+Global SC_STATUSBAR										= $FF2D2D30
+Global SC_STATUSBAR_TEXT								= $FFDCDCDC
+Global SC_STATUSBAR_BORDER								= $FF3F3F46
 
-Global SC_MENUTITLE										= 0
-Global SC_MENUTITLE_OVER								= 0
-Global SC_MENUTITLE_SEL									= 0
-Global SC_MENUTITLE_TEXT								= 0
-Global SC_MENUTITLE_TEXT_OVER							= 0
-Global SC_MENUTITLE_TEXT_SEL							= 0
-Global SC_MENUTITLE_BORDER								= 0
-Global SC_MENUTITLE_BORDER_OVER							= 0
-Global SC_MENUTITLE_BORDER_SEL							= 0
+Global SC_MENUTITLE										= $FF2D2D30
+Global SC_MENUTITLE_OVER								= $FF3E3E42
+Global SC_MENUTITLE_SEL									= $FF007ACC
+Global SC_MENUTITLE_TEXT								= $FFDCDCDC
+Global SC_MENUTITLE_TEXT_OVER							= $FFDCDCDC
+Global SC_MENUTITLE_TEXT_SEL							= $FFDCDCDC
+Global SC_MENUTITLE_BORDER								= $FF3F3F46
+Global SC_MENUTITLE_BORDER_OVER							= $FF3F3F46
+Global SC_MENUTITLE_BORDER_SEL							= $FF3F3F46
 
-Global SC_MENUITEM										= 0
-Global SC_MENUITEM_OVER									= 0
-Global SC_MENUITEM_SEL									= 0
-Global SC_MENUITEM_TEXT									= 0
-Global SC_MENUITEM_TEXT_OVER							= 0
-Global SC_MENUITEM_TEXT_SEL								= 0
-Global SC_MENUITEM_BORDER								= 0
-Global SC_MENUITEM_BORDER_OVER							= 0
-Global SC_MENUITEM_BORDER_SEL							= 0
+Global SC_MENUITEM										= $FF2D2D30
+Global SC_MENUITEM_OVER									= $FF3E3E42
+Global SC_MENUITEM_SEL									= $FF007ACC
+Global SC_MENUITEM_TEXT									= $FFDCDCDC
+Global SC_MENUITEM_TEXT_OVER							= $FFDCDCDC
+Global SC_MENUITEM_TEXT_SEL								= $FFDCDCDC
+Global SC_MENUITEM_BORDER								= $FF3F3F46
+Global SC_MENUITEM_BORDER_OVER							= $FF3F3F46
+Global SC_MENUITEM_BORDER_SEL							= $FF3F3F46
 
-Global SC_MENUDROPDOWN									= 0
-Global SC_MENUDROPDOWN_BORDER							= 0
-Global SC_MENUDROPDOWN_STRIP							= 0
+Global SC_MENUDROPDOWN									= $FF2D2D30
+Global SC_MENUDROPDOWN_BORDER							= $FF3F3F46
+Global SC_MENUDROPDOWN_STRIP							= $FF3F3F46
 
-Global SC_TOOLTIP										= 0
-Global SC_TOOLTIP_BORDER								= 0
-Global SC_TOOLTIP_TEXT									= 0
+Global SC_TOOLTIP										= $FF2D2D30
+Global SC_TOOLTIP_BORDER								= $FF3F3F46
+Global SC_TOOLTIP_TEXT									= $FFDCDCDC
 
-Global SC_GADGET										= 0
-Global SC_GADGET_TEXT									= 0
-Global SC_GADGET_COLOR									= 0
-Global SC_GADGET_COLOR_TEXT								= 0
+Global SC_GADGET										= $FF3F3F46
+Global SC_GADGET_TEXT									= $FFDCDCDC
+Global SC_GADGET_COLOR									= $FF2D2D30
+Global SC_GADGET_COLOR_TEXT								= $FFDCDCDC
 Global SC_GADGET_BORDER									= 0
 
 Global SC_INPUT											= 0
@@ -1165,12 +1165,12 @@ Global SC_VIEW_BORDER_SEL								= 0
 Global SKIN_ENABLED									= False
 Global SKIN_PATH$									= "skins\default\"
 
-Global FONT_WINDOW_FACE$							= "Arial"
-Global FONT_WINDOW_SIZE								= 14
-Global FONT_MENU_FACE$								= "Arial"
-Global FONT_MENU_SIZE								= 14
-Global FONT_GADGET_FACE$							= "Arial"
-Global FONT_GADGET_SIZE								= 14
+Global FONT_WINDOW_FACE$							= "Segoe UI"
+Global FONT_WINDOW_SIZE								= 16
+Global FONT_MENU_FACE$								= "Segoe UI"
+Global FONT_MENU_SIZE								= 16
+Global FONT_GADGET_FACE$							= "Segoe UI"
+Global FONT_GADGET_SIZE								= 16
 
 Global WINDOW_BORDER								= True
 
@@ -13769,7 +13769,7 @@ Function FUI_UpdateSpinner( ID )
 						
 						If gad\Key <> 0
 							;Numeric
-							If Chr( gad\Key ) >= 0 And Chr( gad\Key ) <= 9
+							If Chr( gad\Key ) >= "0" And Chr( gad\Key ) <= "9"
 								Caption$ = Mid( gad\Caption, 1, SX ) + Chr( gad\Key ) + Mid( gad\Caption, EX + 1 )
 								gad\Caption = Caption
 								If gad\DType = DTYPE_INTEGER
