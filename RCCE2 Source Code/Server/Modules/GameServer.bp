@@ -216,6 +216,14 @@ Function FireProjectile(P.Projectile, A1.ActorInstance, A2.ActorInstance)
 		A3 = A3\NextInZone
 	Wend
 
+	; Combat validation (Anti-Cheat) - Check distance
+	Local XDist# = A1\X# - A2\X#
+	Local ZDist# = A1\Z# - A2\Z#
+	Local YDist# = (A1\Y# - A2\Y#) / 5.0
+	Local Dist# = (XDist# * XDist#) + (ZDist# * ZDist#) + (YDist# * YDist#)
+	Local MaxDist# = 2500.0 ; Ranged base max squared distance (radius 50)
+	If Dist# > MaxDist# Then Return
+
 	; Does the projectile hit the target?
 	ToHit = Rand(100)
 	If ToHit <= P\HitChance
@@ -271,9 +279,9 @@ Function ActorAttack(A1.ActorInstance, A2.ActorInstance)
 			If A1\Inventory\Items[SlotI_Weapon]\ItemHealth > 0
 				; Fixed function
 				If CombatFormula <> 4
-					; In range?
+					; In range? (Anti-Cheat)
 					CheckDist# = A1\Inventory\Items[SlotI_Weapon]\Item\Range# + A1\Actor\Radius# + A2\Actor\Radius#
-					If Dist# > CheckDist# * CheckDist# Then Return False
+					If Dist# > (CheckDist# + 5.0) * (CheckDist# + 5.0) Then Return False
 
 					; Tell other players in the same area
 					Pa$ = "O" + RCE_StrFromInt$(A1\RuntimeID, 2) + RCE_StrFromInt$(A2\RuntimeID, 2)
@@ -327,9 +335,9 @@ Function ActorAttack(A1.ActorInstance, A2.ActorInstance)
 	; Check faction ratings
 	If A1\FactionRatings[A2\HomeFaction] > 150 Then Return False
 
-	; Check distance is acceptable
-	CheckDist# = 7.0 + A1\Actor\Radius# + A2\Actor\Radius#
-	If Dist# > CheckDist# * CheckDist# Then Return False
+	; Check distance is acceptable (Anti-Cheat)
+	Local CheckDist# = 7.0 + A1\Actor\Radius# + A2\Actor\Radius#
+	If Dist# > (CheckDist# + 2.0) * (CheckDist# + 2.0) Then Return False
 
 	; Store time of attack
 	A1\LastAttack = MilliSecs()
@@ -1076,6 +1084,7 @@ Function SetArea(A.ActorInstance, Ar.Area, Instance, Waypoint = -1, Portal = 0, 
 	A\DestZ# = A\Z#
 	A\OldX# = A\X#
 	A\OldZ# = A\Z#
+	A\LastMoveUpdate = MilliSecs()
 
 	; Actor is human
 	If A\RNID > 0
