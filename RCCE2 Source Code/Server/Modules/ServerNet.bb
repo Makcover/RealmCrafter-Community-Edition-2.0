@@ -1329,9 +1329,33 @@ Function UpdateNetwork()
 						AI\IsRunning = RCE_IntFromStr(Mid$(M\MessageData$, 21, 1))
 						AI\WalkingBackward = RCE_IntFromStr(Mid$(M\MessageData$, 22, 1))
 
-						
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
+
+						; Movement validation (Anti-Cheat)
+						Local MaxSpeed# = 1.5
+						If AI\Attributes\Maximum[SpeedStat] > 0
+							MaxSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+						EndIf
+						If AI\IsRunning = True Then MaxSpeed# = MaxSpeed# * 2.0
+
+						Local TimeElapsed = MilliSecs() - AI\LastMoveUpdate
+						If TimeElapsed < 1 Then TimeElapsed = 1
+						Local MaxDist# = (MaxSpeed# * (Float#(TimeElapsed) / WorldUpdateMS)) * 1.5 ; 1.5 buffer for latency
+
+						Local ActualDist# = Sqr((NewX# - AI\X#)*(NewX# - AI\X#) + (NewZ# - AI\Z#)*(NewZ# - AI\Z#))
+
+						If ActualDist# > MaxDist# And ActualDist# > 2.0
+							; Violation detected - rubberband the player
+							Pa$ = "M" + RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\X#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\Z#)
+							Pa$ = Pa$ + Chr$(0) + Chr$(0)
+							RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+							AI\IgnoreUpdate = 1
+							WriteLog(MainLog, "Movement violation: " + AI\Name$ + " tried to move " + ActualDist# + " (max " + MaxDist# + ")")
+							Goto NextMessage
+						EndIf
+
+						AI\LastMoveUpdate = MilliSecs()
 
 						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
 						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
@@ -2136,6 +2160,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 

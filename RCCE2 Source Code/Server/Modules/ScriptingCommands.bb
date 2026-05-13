@@ -605,6 +605,7 @@ Function BVM_MOVEACTOR(Param1%, Param2#, Param3#, Param4#, Param5%=0, Param6%=0)
 		Actor\Z# = Param4#
 		Actor\DestX# = Actor\X#
 		Actor\DestZ# = Actor\Z#
+		Actor\LastMoveUpdate = MilliSecs()
 		Pa$ = "M" + RCE_StrFromInt$(Actor\RuntimeID, 2) + RCE_StrFromFloat$(Actor\X#) + RCE_StrFromFloat$(Actor\Y#) + RCE_StrFromFloat$(Actor\Z#)
 		Pa$ = Pa$ + RCE_StrFromInt$(Param5%, 1) + RCE_StrFromInt$(Param6%, 1)
 		AInstance.AreaInstance = Object.AreaInstance(Actor\ServerArea)
@@ -2686,4 +2687,15 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Returns the actor instance that is running the script.", "ActorInstance")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Returns the context actor instance for the script (e.g. the NPC being spoken to).", "ActorInstance")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:ActorInstance,X:Float,Y:Float,Z:Float", "Moves an actor to a new position.", "Void")
+	RegisterCommandMetadata("GIVEITEM", "Actor:ActorInstance,ItemName:String,Amount:Int", "Gives or takes items from an actor.", "Void")
+	RegisterCommandMetadata("OUTPUT", "Actor:ActorInstance,Message:String", "Sends a chat message to a player.", "Void")
+	RegisterCommandMetadata("KILLACTOR", "Actor:ActorInstance,Killer:ActorInstance", "Kills an actor.", "Void")
+	RegisterCommandMetadata("SPAWN", "ActorID:Int,Zone:String,X:Float,Y:Float,Z:Float", "Spawns a new AI actor.", "ActorInstance")
+	RegisterCommandMetadata("WARP", "Actor:ActorInstance,Zone:String,Portal:String", "Warps an actor to another zone.", "Void")
 End Function

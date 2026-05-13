@@ -103,7 +103,7 @@ Type ActorInstance
 	Field AnimSeqs[149]             ; Animation sequences
 	Field SourceSP, CurrentWaypoint, AIMode, AITarget.ActorInstance ; AI stuff
 	Field Rider.ActorInstance, Mount.ActorInstance ; Mount riding
-	Field IsRunning, LastAttack
+	Field IsRunning, LastAttack, LastMoveUpdate
 	Field FootstepPlayedThisCycle   ; To prevent too many footstep noises! See UpdateActorInstances() in Default Project.bb
 	Field ScriptGlobals$[9]
 	Field KnownSpells[999]
@@ -414,6 +414,7 @@ Function CreateActorInstance.ActorInstance(Actor.Actor)
 	A\LastTrigger = -1
 	A\LastPortal = -1
 	A\IgnoreUpdate = 0
+	A\LastMoveUpdate = MilliSecs()
 	Return A
 
 End Function
