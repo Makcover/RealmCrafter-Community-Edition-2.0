@@ -603,6 +603,7 @@ Function BVM_MOVEACTOR(Param1%, Param2#, Param3#, Param4#, Param5%=0, Param6%=0)
 		Actor\X# = Param2#
 		Actor\Y# = Param3#
 		Actor\Z# = Param4#
+		Actor\LastMoveUpdate = MilliSecs()
 		Actor\DestX# = Actor\X#
 		Actor\DestZ# = Actor\Z#
 		Pa$ = "M" + RCE_StrFromInt$(Actor\RuntimeID, 2) + RCE_StrFromFloat$(Actor\X#) + RCE_StrFromFloat$(Actor\Y#) + RCE_StrFromFloat$(Actor\Z#)
@@ -2686,4 +2687,31 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
+; Initializes metadata for visual scripting support
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Returns the handle of the actor executing the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Returns the handle of the actor being interacted with.")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Handle,X:Float,Y:Float,Z:Float", "Moves an actor to specific coordinates.")
+	RegisterCommandMetadata("ROTATEACTOR", "Actor:Handle,Yaw:Float", "Rotates an actor.")
+	RegisterCommandMetadata("GIVEITEM", "Actor:Handle,ItemName:String,Amount:Int", "Gives or takes items from an actor.")
+	RegisterCommandMetadata("HASITEM", "Actor:Handle,ItemName:String,Amount:Int", "Checks if an actor has a specific item.")
+	RegisterCommandMetadata("OUTPUT", "Actor:Handle,Message:String,R:Int,G:Int,B:Int", "Sends a chat message to a player.")
+	RegisterCommandMetadata("SPAWN", "ID:Int,Zone:String,X:Float,Y:Float,Z:Float,Script:String,DeathScript:String,Instance:Int", "Spawns an AI actor.")
+	RegisterCommandMetadata("KILLACTOR", "Actor:Handle,Killer:Handle", "Instantly kills an actor.")
+	RegisterCommandMetadata("SETATTRIBUTE", "Actor:Handle,Attribute:String,Value:Int", "Sets an actor's attribute value.")
+	RegisterCommandMetadata("CHANGEATTRIBUTE", "Actor:Handle,Attribute:String,Amount:Int", "Adds/subtracts from an actor's attribute.")
 End Function
