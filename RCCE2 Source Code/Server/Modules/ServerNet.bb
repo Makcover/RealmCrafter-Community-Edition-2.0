@@ -1321,28 +1321,64 @@ Function UpdateNetwork()
 					If AI\IgnoreUpdate = 0
 					; Player cannot move himself if he is a mount
 					If AI\Rider = Null
-						AI\DestX#    = RCE_FloatFromStr#(Mid$(M\MessageData$, 1, 4))
-						AI\DestZ#    = RCE_FloatFromStr#(Mid$(M\MessageData$, 5, 4))
-						AI\Y#        = RCE_FloatFromStr#(Mid$(M\MessageData$, 9, 4))
+						DestX#    = RCE_FloatFromStr#(Mid$(M\MessageData$, 1, 4))
+						DestZ#    = RCE_FloatFromStr#(Mid$(M\MessageData$, 5, 4))
+						Y#        = RCE_FloatFromStr#(Mid$(M\MessageData$, 9, 4))
 						NewX#        = RCE_FloatFromStr#(Mid$(M\MessageData$, 13, 4))
 						NewZ#        = RCE_FloatFromStr#(Mid$(M\MessageData$, 17, 4))
-						AI\IsRunning = RCE_IntFromStr(Mid$(M\MessageData$, 21, 1))
-						AI\WalkingBackward = RCE_IntFromStr(Mid$(M\MessageData$, 22, 1))
+						IsRunning = RCE_IntFromStr(Mid$(M\MessageData$, 21, 1))
+						WalkingBackward = RCE_IntFromStr(Mid$(M\MessageData$, 22, 1))
 
-						
-						; Players cannot run backwards, this will prevent cheaters from doing so
-						If AI\WalkingBackward = True Then AI\IsRunning = False
+						; Speed Validation Anti-Cheat
+						TimeDelta = MilliSecs() - AI\LastMoveUpdate
+						If TimeDelta > 0
+							; Calculate max allowed distance
+							If AI\Mount = Null
+								If AI\Attributes\Maximum[SpeedStat] > 0
+									BaseSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+								Else
+									BaseSpeed# = 1.5
+								EndIf
+							Else
+								If AI\Mount\Attributes\Maximum[SpeedStat] > 0
+									BaseSpeed# = 1.5 * (Float#(AI\Mount\Attributes\Value[SpeedStat]) / Float#(AI\Mount\Attributes\Maximum[SpeedStat]))
+								Else
+									BaseSpeed# = 1.5
+								EndIf
+							EndIf
 
-						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
-						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
-						;DistX# = Abs(NewX# - AI\OldX#)
-						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
-						;DistZ# = Abs(NewZ# - AI\OldZ#)
-						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+							MaxDist# = BaseSpeed#
+							If WalkingBackward Then MaxDist# = MaxDist# / 2.0
+							If IsRunning Then MaxDist# = MaxDist# * 2.0
+
+							; Buffer for latency (tick rate is ~33ms)
+							MaxDist# = MaxDist# * (Float#(TimeDelta) / 33.33) * 1.5
+
+							ActualDist# = Sqr#((NewX# - AI\X#)*(NewX# - AI\X#) + (NewZ# - AI\Z#)*(NewZ# - AI\Z#))
+
+							If ActualDist# > MaxDist# And ActualDist# > 2.0
+								; Violation detected! Rubberband player back
+								Pa$ = "M" + RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\X#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\Z#) + RCE_StrFromInt$(0, 1) + RCE_StrFromInt$(0, 1)
+								RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+								AI\IgnoreUpdate = 1
+								AI\LastMoveUpdate = MilliSecs()
+								Goto NextMessage
+							EndIf
+						EndIf
+
+						AI\DestX# = DestX#
+						AI\DestZ# = DestZ#
+						AI\Y# = Y#
 						AI\X# = NewX#
 						AI\Z# = NewZ#
+						AI\IsRunning = IsRunning
+						AI\WalkingBackward = WalkingBackward
 						AI\OldX# = AI\X#
 						AI\OldZ# = AI\Z#
+						AI\LastMoveUpdate = MilliSecs()
+
+						; Players cannot run backwards, this will prevent cheaters from doing so
+						If AI\WalkingBackward = True Then AI\IsRunning = False
 
 						; Move mount to same position if the player is riding one
 						If AI\Mount <> Null
@@ -1521,6 +1557,7 @@ Function UpdateNetwork()
 								SetLoginStatus(A, Number)
 								A\Character[Number]\RNID = M\FromID
 								AssignRuntimeID(A\Character[Number])
+								A\Character[Number]\LastMoveUpdate = MilliSecs()
 								Ar.Area = FindArea(A\Character[Number]\Area$)
 								SetArea(A\Character[Number], Ar, 0, -1, -1, A\Character[Number]\X#, A\Character[Number]\Y#, A\Character[Number]\Z#)
 								; Run login script
@@ -2136,6 +2173,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 
