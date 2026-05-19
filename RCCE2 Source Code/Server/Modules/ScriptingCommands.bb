@@ -2687,3 +2687,23 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Returns the current script actor instance handle")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Int,X:Float,Y:Float,Z:Float", "Repositions an actor to new coordinates")
+	RegisterCommandMetadata("GIVEITEM", "Actor:Int,Item:String,Amount:Int", "Gives an item to an actor")
+	RegisterCommandMetadata("GIVEXP", "Actor:Int,XP:Int", "Awards experience points to an actor")
+	RegisterCommandMetadata("PLAYSOUND", "Actor:Int,SoundID:Int,Global:Int", "Plays a sound at an actor's location")
+End Function
