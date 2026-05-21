@@ -1,6 +1,28 @@
 ; Realm Crafter BVM Scripting command module by William "Mr.Bill" Steelhammer
 ; Most commands ported from Rob William' Scrpting Mosule
 
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Returns the handle of the actor that is currently running the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Returns the handle of the actor that is the target or context of the current script.")
+	RegisterCommandMetadata("PERSISTENT", "Toggle:Int", "Sets whether the current script should persist when the player logs out (1 for yes, 0 for no).")
+	RegisterCommandMetadata("FINDACTOR", "Name:String,Type:Int", "Finds an actor by name. Type 1=Player, 2=NPC, 3=Any.")
+	RegisterCommandMetadata("ARMOURLEVEL", "Actor:Int", "Returns the current armour level of the specified actor.")
+	RegisterCommandMetadata("THREADEXECUTE", "Name:String,Func:String,Actor:Int,Context:Int,Param:String", "Executes another script in a new thread.")
+	RegisterCommandMetadata("SAVESTATE", "", "Saves the current world state, including accounts and environment.")
+	RegisterCommandMetadata("PLAYERACCOUNTNAME", "Actor:Int", "Returns the account username of the specified player.")
+	RegisterCommandMetadata("BANPLAYER", "Actor:Int", "Bans the account associated with the specified player.")
+	RegisterCommandMetadata("KICKPLAYER", "Actor:Int", "Kicks the specified player from the server.")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Int,X:Float,Y:Float,Z:Float", "Instantly teleports an actor to the specified coordinates.")
+	RegisterCommandMetadata("ROTATEACTOR", "Actor:Int,Yaw:Float", "Sets the rotation of an actor.")
+	RegisterCommandMetadata("GIVEITEM", "Actor:Int,Name:String,Amount:Int", "Gives (or takes if negative) an item to an actor.")
+	RegisterCommandMetadata("HASITEM", "Actor:Int,Name:String,Amount:Int", "Returns 1 if the actor has the specified item and amount.")
+	RegisterCommandMetadata("OUTPUT", "Actor:Int,Message:String,R:Int,G:Int,B:Int", "Sends a chat message to a specific player.")
+	RegisterCommandMetadata("SCRIPTLOG", "Message:String", "Writes a message to the server's main log.")
+	RegisterCommandMetadata("SQLSAFE", "Input:String", "Escapes single quotes and backslashes in a string for safe use in SQL queries.")
+	RegisterCommandMetadata("GETMILLISECS", "", "Returns the number of milliseconds since the server started.")
+	RegisterCommandMetadata("LOG", "Message:String", "Writes a message to the server's main log with a 'Script Log: ' prefix.")
+End Function
+
 Function BVM_ACTOR%()
 	SI.ScriptInstance = Object.ScriptInstance(hSI%)
 	If SI <> Null
@@ -605,6 +627,8 @@ Function BVM_MOVEACTOR(Param1%, Param2#, Param3#, Param4#, Param5%=0, Param6%=0)
 		Actor\Z# = Param4#
 		Actor\DestX# = Actor\X#
 		Actor\DestZ# = Actor\Z#
+		Actor\LastMoveUpdate = MilliSecs()
+		Actor\IgnoreUpdate = 1
 		Pa$ = "M" + RCE_StrFromInt$(Actor\RuntimeID, 2) + RCE_StrFromFloat$(Actor\X#) + RCE_StrFromFloat$(Actor\Y#) + RCE_StrFromFloat$(Actor\Z#)
 		Pa$ = Pa$ + RCE_StrFromInt$(Param5%, 1) + RCE_StrFromInt$(Param6%, 1)
 		AInstance.AreaInstance = Object.AreaInstance(Actor\ServerArea)
@@ -2686,4 +2710,16 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
 End Function
