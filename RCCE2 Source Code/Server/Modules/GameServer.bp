@@ -84,7 +84,7 @@ Function GiveXP(A.ActorInstance, XP, IgnoreParty = 0)
 		Return
 	EndIf
 
-	; Share with other party members in same area, if any
+	; share with other party members in same area, if any
 	If IgnoreParty = 0
 		Party.Party = Object.Party(A\PartyID)
 		If Party <> Null
@@ -271,8 +271,8 @@ Function ActorAttack(A1.ActorInstance, A2.ActorInstance)
 			If A1\Inventory\Items[SlotI_Weapon]\ItemHealth > 0
 				; Fixed function
 				If CombatFormula <> 4
-					; In range?
-					CheckDist# = A1\Inventory\Items[SlotI_Weapon]\Item\Range# + A1\Actor\Radius# + A2\Actor\Radius#
+					; Anti-Cheat: Ranged Range Check (with 5.0 buffer for latency)
+					CheckDist# = A1\Inventory\Items[SlotI_Weapon]\Item\Range# + A1\Actor\Radius# + A2\Actor\Radius# + 5.0
 					If Dist# > CheckDist# * CheckDist# Then Return False
 
 					; Tell other players in the same area
@@ -327,8 +327,8 @@ Function ActorAttack(A1.ActorInstance, A2.ActorInstance)
 	; Check faction ratings
 	If A1\FactionRatings[A2\HomeFaction] > 150 Then Return False
 
-	; Check distance is acceptable
-	CheckDist# = 7.0 + A1\Actor\Radius# + A2\Actor\Radius#
+	; Anti-Cheat: Melee Range Check (with 2.0 buffer for latency)
+	CheckDist# = 7.0 + A1\Actor\Radius# + A2\Actor\Radius# + 2.0
 	If Dist# > CheckDist# * CheckDist# Then Return False
 
 	; Store time of attack
@@ -978,7 +978,7 @@ Function SetArea(A.ActorInstance, Ar.Area, Instance, Waypoint = -1, Portal = 0, 
 	EndIf
 	
 	;set flag to ignore standard updates until client has notified us that it has completed the move
-	;A\IgnoreUpdate = 1
+	A\IgnoreUpdate = 1
 
 	; Get old zone
 	OldAr.AreaInstance = Object.AreaInstance(A\ServerArea)
@@ -1014,6 +1014,9 @@ Function SetArea(A.ActorInstance, Ar.Area, Instance, Waypoint = -1, Portal = 0, 
 		EndIf
 		If Ar = GameArea Then AddGadgetItem(Game\PlayersList, A\Name$ + " (" + Str$(Instance) + ")")
 	EndIf
+
+	; Reset anti-cheat movement timer on area change
+	A\LastMoveUpdate = MilliSecs()
 
 	; If old and new zones are different
 	; Added 'Or A\ServerArea = 0' to combat occasional non updating ServerArea when loggin in.
