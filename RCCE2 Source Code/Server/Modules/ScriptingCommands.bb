@@ -1,6 +1,16 @@
 ; Realm Crafter BVM Scripting command module by William "Mr.Bill" Steelhammer
 ; Most commands ported from Rob William' Scrpting Mosule
 
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Returns the handle of the primary actor for the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Returns the handle of the context actor (e.g. the NPC being spoken to).")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Handle,X:Float,Y:Float,Z:Float", "Teleports an actor to a specific location.")
+	RegisterCommandMetadata("ROTATEACTOR", "Actor:Handle,Yaw:Float", "Sets the rotation of an actor.")
+	RegisterCommandMetadata("GIVEITEM", "Actor:Handle,ItemName:String,Amount:Int", "Gives or takes items from an actor.")
+	RegisterCommandMetadata("OUTPUT", "Actor:Handle,Message:String", "Sends a chat message to a specific player.")
+	RegisterCommandMetadata("KILLACTOR", "Actor:Handle,Killer:Handle", "Kills a specified actor.")
+End Function
+
 Function BVM_ACTOR%()
 	SI.ScriptInstance = Object.ScriptInstance(hSI%)
 	If SI <> Null
@@ -605,6 +615,7 @@ Function BVM_MOVEACTOR(Param1%, Param2#, Param3#, Param4#, Param5%=0, Param6%=0)
 		Actor\Z# = Param4#
 		Actor\DestX# = Actor\X#
 		Actor\DestZ# = Actor\Z#
+		Actor\LastMoveUpdate = MilliSecs()
 		Pa$ = "M" + RCE_StrFromInt$(Actor\RuntimeID, 2) + RCE_StrFromFloat$(Actor\X#) + RCE_StrFromFloat$(Actor\Y#) + RCE_StrFromFloat$(Actor\Z#)
 		Pa$ = Pa$ + RCE_StrFromInt$(Param5%, 1) + RCE_StrFromInt$(Param6%, 1)
 		AInstance.AreaInstance = Object.AreaInstance(Actor\ServerArea)

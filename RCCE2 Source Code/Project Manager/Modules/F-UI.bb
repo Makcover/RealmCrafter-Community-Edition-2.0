@@ -1165,12 +1165,12 @@ Global SC_VIEW_BORDER_SEL								= 0
 Global SKIN_ENABLED									= False
 Global SKIN_PATH$									= "skins\default\"
 
-Global FONT_WINDOW_FACE$							= "Arial"
-Global FONT_WINDOW_SIZE								= 14
-Global FONT_MENU_FACE$								= "Arial"
-Global FONT_MENU_SIZE								= 14
-Global FONT_GADGET_FACE$							= "Arial"
-Global FONT_GADGET_SIZE								= 14
+Global FONT_WINDOW_FACE$							= "Segoe UI"
+Global FONT_WINDOW_SIZE								= 16
+Global FONT_MENU_FACE$								= "Segoe UI"
+Global FONT_MENU_SIZE								= 16
+Global FONT_GADGET_FACE$							= "Segoe UI"
+Global FONT_GADGET_SIZE								= 16
 
 Global WINDOW_BORDER								= True
 
@@ -22879,64 +22879,62 @@ End Function
 ;#Region ---------- Skin Functions -------------
 Function FUI_SkinDefaults(  )
 	
-;############################################################ [001]
-; Edited by clan_fd Mar 12, 2014
-; Change GUI color from red to blue
-; col = FUI_RGBToInt( 158, 11, 14 )
-col = FUI_RGBToInt( 34, 108, 170 )
-; End edit
-;############################################################
+	; Modern Dark Theme Implementation
+	Local backCol = FUI_RGBToInt( 45, 45, 48 )
+	Local borderCol = FUI_RGBToInt( 63, 63, 70 )
+	Local accentCol = FUI_RGBToInt( 0, 122, 204 )
+	Local textCol = FUI_RGBToInt( 220, 220, 220 )
 	
 ;Colors
-	SC_FORM										= FUI_RGBToInt( 51, 51, 51 ) ;Title Bar [230, 230, 230]
-	SC_FORM_BORDER								= FUI_RGBToInt( 0, 0, 0 ) ; Main Window Border
-	SC_TITLEBAR									= col
-	SC_TITLEBAR_TEXT							= FUI_RGBToInt( 200, 200, 200 ) ;Title Bar Text in Pop-Up windows [255, 255, 255]
-	SC_MENUBAR									= FUI_RGBToInt( 230, 230, 230 ) 
-	SC_MENUBAR_BORDER							= FUI_RGBToInt( 255, 255, 255 ) 
-	SC_STATUSBAR								= FUI_RGBToInt( 210, 210, 210 ) 
-	SC_STATUSBAR_TEXT							= FUI_RGBToInt( 190, 190, 190 ) ;[0, 0, 0]
-	SC_STATUSBAR_BORDER							= FUI_RGBToInt( 190, 190, 190 )
+	SC_FORM										= backCol
+	SC_FORM_BORDER								= borderCol
+	SC_TITLEBAR									= accentCol
+	SC_TITLEBAR_TEXT							= textCol
+	SC_MENUBAR									= backCol
+	SC_MENUBAR_BORDER							= borderCol
+	SC_STATUSBAR								= backCol
+	SC_STATUSBAR_TEXT							= textCol
+	SC_STATUSBAR_BORDER							= borderCol
 	
-	SC_MENUTITLE								= FUI_RGBToInt( 230, 230, 230 )
-	SC_MENUTITLE_OVER							= col
-	SC_MENUTITLE_SEL							= col
-	SC_MENUTITLE_TEXT							= FUI_RGBToInt( 190, 190, 190 ) ; Title Bar Text [0, 0, 0]
+	SC_MENUTITLE								= backCol
+	SC_MENUTITLE_OVER							= accentCol
+	SC_MENUTITLE_SEL							= accentCol
+	SC_MENUTITLE_TEXT							= textCol
 	SC_MENUTITLE_TEXT_OVER						= FUI_RGBToInt( 255, 255, 255 ) 
 	SC_MENUTITLE_TEXT_SEL						= FUI_RGBToInt( 255, 255, 255 )
-	SC_MENUTITLE_BORDER							= FUI_RGBToInt( 230, 230, 230 )
-	SC_MENUTITLE_BORDER_OVER					= FUI_RGBToInt( 0, 0, 0 ) ; Title bar border button text hover
-	SC_MENUTITLE_BORDER_SEL						= FUI_RGBToInt( 0, 0, 0 ) ; Title bar border button text selected
+	SC_MENUTITLE_BORDER							= borderCol
+	SC_MENUTITLE_BORDER_OVER					= FUI_RGBToInt( 0, 0, 0 )
+	SC_MENUTITLE_BORDER_SEL						= FUI_RGBToInt( 0, 0, 0 )
 	
-	SC_MENUITEM									= FUI_RGBToInt( 230, 230, 230 )
-	SC_MENUITEM_OVER							= col
-	SC_MENUITEM_SEL								= col
-	SC_MENUITEM_TEXT							= FUI_RGBToInt( 200, 200, 200 ) ; Main Menu drop down text [0,0,0]
+	SC_MENUITEM									= backCol
+	SC_MENUITEM_OVER							= accentCol
+	SC_MENUITEM_SEL								= accentCol
+	SC_MENUITEM_TEXT							= textCol
 	SC_MENUITEM_TEXT_OVER						= FUI_RGBToInt( 255, 255, 255 ) 
 	SC_MENUITEM_TEXT_SEL						= FUI_RGBToInt( 255, 255, 255 ) 
-	SC_MENUITEM_BORDER							= FUI_RGBToInt( 230, 230, 230 )
+	SC_MENUITEM_BORDER							= borderCol
 	SC_MENUITEM_BORDER_OVER						= FUI_RGBToInt( 0, 0, 0 )
 	SC_MENUITEM_BORDER_SEL						= FUI_RGBToInt( 0, 0, 0 )
 	
-	SC_MENUDROPDOWN								= FUI_RGBToInt( 110, 110, 110 ) ; Drop down box title bar [230,230,230]
-	SC_MENUDROPDOWN_BORDER						= FUI_RGBToInt( 0, 0, 0 )
-	SC_MENUDROPDOWN_STRIP						= col
+	SC_MENUDROPDOWN								= backCol
+	SC_MENUDROPDOWN_BORDER						= borderCol
+	SC_MENUDROPDOWN_STRIP						= accentCol
 	
-	SC_TOOLTIP									= FUI_RGBToInt( 210, 210,210 ) ; Tool tip background [255,255,255]
-	SC_TOOLTIP_BORDER							= FUI_RGBToInt( 0, 0, 0 ) ;Tool Tip Border 
-	SC_TOOLTIP_TEXT								= FUI_RGBToInt( 0, 0, 0 ) ;Tool Tip Text
+	SC_TOOLTIP									= FUI_RGBToInt( 60, 60, 60 )
+	SC_TOOLTIP_BORDER							= borderCol
+	SC_TOOLTIP_TEXT								= textCol
 	
-	SC_GADGET									= FUI_RGBToInt( 110, 110, 110 ) ; Main Background of tabs [210, 210, 210]
-	SC_GADGET_TEXT								= FUI_RGBToInt( 200, 200, 200 ) ; Main Text of tabs [0,0,0]
-	SC_GADGET_COLOR								= col
-	SC_GADGET_COLOR_TEXT						= FUI_RGBToInt( 0, 0, 0 ) 
-	SC_GADGET_BORDER							= FUI_RGBToInt( 0, 0, 0 ) 
+	SC_GADGET									= backCol
+	SC_GADGET_TEXT								= textCol
+	SC_GADGET_COLOR								= accentCol
+	SC_GADGET_COLOR_TEXT						= FUI_RGBToInt( 255, 255, 255 )
+	SC_GADGET_BORDER							= borderCol
 	
-	SC_INPUT									= FUI_RGBToInt( 70, 70, 70 ) ; Input fields [255,255,255]
-	SC_INPUT_TEXT								= FUI_RGBToInt( 200, 200, 200 ) ; Input Field Text [0,0,0]
-	SC_INPUT_COLOR								= col
-	SC_INPUT_COLOR_TEXT							= FUI_RGBToInt( 200, 200, 200 ) ; Input Field Text Hover [0,0,0] 
-	SC_INPUT_BORDER								= FUI_RGBToInt( 130, 130, 130 ) ; Input Field Borders [0,0,0]
+	SC_INPUT									= FUI_RGBToInt( 30, 30, 30 )
+	SC_INPUT_TEXT								= textCol
+	SC_INPUT_COLOR								= accentCol
+	SC_INPUT_COLOR_TEXT							= textCol
+	SC_INPUT_BORDER								= borderCol
 	
 	SC_VIEW										= FUI_RGBToInt( 184, 183, 187 )
 	SC_VIEW_BORDER								= FUI_RGBToInt( 0, 0, 0 )
