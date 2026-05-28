@@ -1,6 +1,35 @@
 ; Realm Crafter BVM Scripting command module by William "Mr.Bill" Steelhammer
 ; Most commands ported from Rob William' Scrpting Mosule
 
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Returns the handle of the actor executing the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Returns the handle of the context actor (e.g. target).")
+	RegisterCommandMetadata("FINDACTOR", "Name:String,Type:Int", "Finds an actor by name.")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Int,X:Float,Y:Float,Z:Float", "Moves an actor to coordinates.")
+	RegisterCommandMetadata("ROTATEACTOR", "Actor:Int,Yaw:Float", "Rotates an actor.")
+	RegisterCommandMetadata("GIVEITEM", "Actor:Int,ItemName:String,Amount:Int", "Gives an item to an actor.")
+	RegisterCommandMetadata("HASITEM", "Actor:Int,ItemName:String,Amount:Int", "Checks if an actor has an item.")
+	RegisterCommandMetadata("GIVEXP", "Actor:Int,XP:Int", "Gives experience points to an actor.")
+	RegisterCommandMetadata("SETATTRIBUTE", "Actor:Int,AttrName:String,Value:Int", "Sets an actor attribute.")
+	RegisterCommandMetadata("GETATTRIBUTE", "Actor:Int,AttrName:String", "Gets an actor attribute value.")
+	RegisterCommandMetadata("OUTPUT", "Actor:Int,Message:String", "Sends a chat message to a player.")
+	RegisterCommandMetadata("LOG", "Message:String", "Writes a message to the server log.")
+	RegisterCommandMetadata("GETMILLISECS", "", "Returns the current system time in milliseconds.")
+	RegisterCommandMetadata("SQLSAFE", "Input:String", "Sanitizes a string for SQL queries.")
+End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
 Function BVM_ACTOR%()
 	SI.ScriptInstance = Object.ScriptInstance(hSI%)
 	If SI <> Null
@@ -603,8 +632,11 @@ Function BVM_MOVEACTOR(Param1%, Param2#, Param3#, Param4#, Param5%=0, Param6%=0)
 		Actor\X# = Param2#
 		Actor\Y# = Param3#
 		Actor\Z# = Param4#
+		Actor\OldX# = Actor\X#
+		Actor\OldZ# = Actor\Z#
 		Actor\DestX# = Actor\X#
 		Actor\DestZ# = Actor\Z#
+		Actor\LastMoveUpdate = MilliSecs()
 		Pa$ = "M" + RCE_StrFromInt$(Actor\RuntimeID, 2) + RCE_StrFromFloat$(Actor\X#) + RCE_StrFromFloat$(Actor\Y#) + RCE_StrFromFloat$(Actor\Z#)
 		Pa$ = Pa$ + RCE_StrFromInt$(Param5%, 1) + RCE_StrFromInt$(Param6%, 1)
 		AInstance.AreaInstance = Object.AreaInstance(Actor\ServerArea)

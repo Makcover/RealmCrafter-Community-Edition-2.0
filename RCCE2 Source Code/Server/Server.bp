@@ -95,6 +95,7 @@ Global CombatDelay, CombatFormula
 Global CombatRatingAdjust ; How much is an actor's rating with a faction reduced after killing a member?
 Global AllowAccountCreation ; Is the client allowed to create new accounts?
 Global RequireMemorise ; Must actors memorise abilities before using them?
+Global OfflineMode ; Is the server running in offline mode?
 
 ;*****************************************************************************
 ; Client Cam Range is 500
@@ -160,6 +161,7 @@ If Number = -1 Then RuntimeError("Could not open Data\Server Data\Projectiles.da
 Number = LoadAccounts() : WriteLog(MainLog, "Loaded " + Str$(Number) + " accounts...")
 Number = LoadScripts() : WriteLog(MainLog, "Loaded " + Str$(Number) + " scripts...")
 Number = CompileModules(): WriteLog(MainLog, "Compiled " + Str$(Number) + " Modules...")
+InitScriptingMetadata() : WriteLog(MainLog, "Initialized scripting metadata...")
 Result = LoadSuperGlobals("Data\Server Data\Superglobals.dat") : WriteLog(MainLog, "Loaded superglobal variables...")
 ; Load zones
 Dir = ReadDir("Data\Server Data\Areas")
@@ -207,6 +209,7 @@ If F = 0 Then RuntimeError("Could not open Data\Server Data\Misc.dat!")
 	ServerPort = ReadInt(F)
 	If ServerPort = 0 Then ServerPort = 25000
 	RequireMemorise = ReadByte(F)
+	If Not Eof(F) Then OfflineMode = ReadByte(F) Else OfflineMode = 0
 CloseFile(F)
 WriteLog(MainLog, "Loaded misc options...")
 Result = LoadEnvironment()
@@ -238,8 +241,8 @@ Next
 ; Startup script if present
 ThreadScript("Startup", "Main", 0, 0)
 
-; Unlock server if commandline argument present
-If Instr(Upper$(CommandLine$()), "-UNLOCK") > 0
+; Unlock server if commandline argument present or OfflineMode is set
+If Instr(Upper$(CommandLine$()), "-UNLOCK") > 0 Or OfflineMode = 1
 	ServerLocked = False
 
 	WriteLog(MainLog, "Updates Server Unlocked", True, True)
