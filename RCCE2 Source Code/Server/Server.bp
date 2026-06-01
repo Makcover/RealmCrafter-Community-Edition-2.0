@@ -47,10 +47,12 @@ Include "Modules\AccountsServer.bp"       ; Accounts server module
 Include "Modules\GameServer.bp"           ; Game server module
 Include "Modules\UpdatesServer.bp"        ; Updates server module
 Include "Modules\Packets.bb"              ; Packet types module
-Include "Modules\ServerNet.bb"            ; Server specific network module
 Include "Modules\MySQL.bb"				  ; MySQL functions
+Include "Modules\ServerNet.bb"            ; Server specific network module
 
 ; Variables -------------------------------------------------------------------------------------------------------------------------
+
+Global OfflineMode = False
 
 ; MySQL variables
 Const MySQL = False ; Used to toggle a MySQL server build
@@ -160,6 +162,7 @@ If Number = -1 Then RuntimeError("Could not open Data\Server Data\Projectiles.da
 Number = LoadAccounts() : WriteLog(MainLog, "Loaded " + Str$(Number) + " accounts...")
 Number = LoadScripts() : WriteLog(MainLog, "Loaded " + Str$(Number) + " scripts...")
 Number = CompileModules(): WriteLog(MainLog, "Compiled " + Str$(Number) + " Modules...")
+InitScriptingMetadata()
 Result = LoadSuperGlobals("Data\Server Data\Superglobals.dat") : WriteLog(MainLog, "Loaded superglobal variables...")
 ; Load zones
 Dir = ReadDir("Data\Server Data\Areas")
@@ -207,6 +210,7 @@ If F = 0 Then RuntimeError("Could not open Data\Server Data\Misc.dat!")
 	ServerPort = ReadInt(F)
 	If ServerPort = 0 Then ServerPort = 25000
 	RequireMemorise = ReadByte(F)
+	If Not Eof(F) Then OfflineMode = ReadByte(F)
 CloseFile(F)
 WriteLog(MainLog, "Loaded misc options...")
 Result = LoadEnvironment()
@@ -237,6 +241,12 @@ Next
 
 ; Startup script if present
 ThreadScript("Startup", "Main", 0, 0)
+
+; Auto-unlock if in offline mode
+If OfflineMode = True
+	ServerLocked = False
+	WriteLog(MainLog, "Offline Mode enabled - server auto-unlocked")
+EndIf
 
 ; Unlock server if commandline argument present
 If Instr(Upper$(CommandLine$()), "-UNLOCK") > 0

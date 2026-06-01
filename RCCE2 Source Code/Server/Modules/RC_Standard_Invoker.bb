@@ -23,6 +23,9 @@ Function BVM_InitStringConst_BVM_MAIN_CMD_SET_DEF_$()
 	s = s + "Global ServerPort"+Chr(10)
 	s = s + ".line 44"+Chr(10)
 	s = s + "Function REFRESHSCRIPTS<BVM_REFRESHSCRIPTS>()"+Chr(10)
+	s = s + "Function SQLSAFE<BVM_SQLSAFE>$(Param1$)"+Chr(10)
+	s = s + "Function GETMILLISECS<BVM_GETMILLISECS>%()"+Chr(10)
+	s = s + "Function LOG<BVM_LOG>(Param1$)"+Chr(10)
 	s = s + "Function ACTOR<BVM_ACTOR>%()"+Chr(10)
 	s = s + "Function CONTEXTACTOR<BVM_CONTEXTACTOR>%()"+Chr(10)
 	s = s + "Function PERSISTENT<BVM_PERSISTENT>(Param1%)"+Chr(10)
@@ -511,6 +514,14 @@ Function BVM_Invoke%(withTimeOut% = 0)
 			Case 266
 				fparam0# = BVM_PopFloat()
 				BVM_PushFloat(ACos(fparam0#))
+			Case 579
+				sparam1$ = BVM_PopString()
+				BVM_PushString(BVM_SQLSAFE(sparam1$))
+			Case 580
+				BVM_PushInt(BVM_GETMILLISECS())
+			Case 581
+				sparam1$ = BVM_PopString()
+				BVM_LOG(sparam1$)
 			Case 267
 				BVM_PushInt(BVM_ACTOR())
 			Case 268
