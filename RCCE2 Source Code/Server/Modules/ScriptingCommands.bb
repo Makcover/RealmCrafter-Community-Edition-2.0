@@ -2687,3 +2687,10 @@ Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
 End Function
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Returns the handle of the actor that executed the script.")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Handle,X:Float,Y:Float,Z:Float", "Moves an actor to the specified coordinates.")
+	RegisterCommandMetadata("GIVEITEM", "Actor:Handle,ItemName:String,Amount:Int", "Gives or takes items from an actor's inventory.")
+	RegisterCommandMetadata("KILLACTOR", "Actor:Handle,Killer:Handle", "Kills the specified actor.")
+	RegisterCommandMetadata("SPAWN", "ActorID:Int,Zone:String,X:Float,Y:Float,Z:Float", "Spawns a new actor instance.")
+End Function

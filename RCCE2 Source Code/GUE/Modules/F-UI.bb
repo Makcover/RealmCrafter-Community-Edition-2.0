@@ -1165,8 +1165,8 @@ Global SC_VIEW_BORDER_SEL								= 0
 Global SKIN_ENABLED									= False
 Global SKIN_PATH$									= "skins\default\"
 
-Global FONT_WINDOW_FACE$							= "Arial"
-Global FONT_WINDOW_SIZE								= 14
+Global FONT_WINDOW_FACE$							= "Segoe UI"
+Global FONT_WINDOW_SIZE								= 16
 Global FONT_MENU_FACE$								= "Arial"
 Global FONT_MENU_SIZE								= 14
 Global FONT_GADGET_FACE$							= "Arial"
@@ -4234,7 +4234,7 @@ End Function
 ;#End Region
 
 ;#Region ---------- Create Gadgets -------------
-Function FUI_Window( X, Y, W, H, Caption$="Window", Icon$=0, Flags=WS_TITLEBAR Or WS_ALLBUTTONS, Buttons=0 )
+Function FUI_Window( X, Y, W, H, Caption$="Window", Icon$=0, Flags=WS_TITLEBAR Or WS_ALLBUTTONS, Buttons=0 ) ;[001]
 	
 	gad.Window				= New Window
 	
@@ -8823,7 +8823,7 @@ Function FUI_BuildImageBox( gad.ImageBox )
 	EndIf
 	
 	If (gad\Flags And CS_BORDER) = CS_BORDER
-		FUI_SetColor SC_GADGET_BORDER
+		FUI_SetColor SC_GADGET ;[####]
 		Rect 0, 0, gad\W, gad\H, 0
 	EndIf
 	
@@ -13769,7 +13769,7 @@ Function FUI_UpdateSpinner( ID )
 						
 						If gad\Key <> 0
 							;Numeric
-							If Chr( gad\Key ) >= 0 And Chr( gad\Key ) <= 9
+							If Chr( gad\Key ) >= "0" And Chr( gad\Key ) <= "9"
 								Caption$ = Mid( gad\Caption, 1, SX ) + Chr( gad\Key ) + Mid( gad\Caption, EX + 1 )
 								gad\Caption = Caption
 								If gad\DType = DTYPE_INTEGER
@@ -14322,7 +14322,7 @@ Function FUI_UpdateTextBox( ID )
 							EndIf
 							
 							;Numeric
-							If Chr( gad\Key ) >= 0 And Chr( gad\Key ) <= 9
+							If Chr( gad\Key ) >= "0" And Chr( gad\Key ) <= "9"
 								Caption$ = Mid( gad\Caption, 1, SX ) + Chr( gad\Key ) + Mid( gad\Caption, EX + 1 )
 								If Len( Caption$ ) <= gad\MaxLength Or gad\MaxLength = 0
 									gad\Caption = Caption
@@ -16604,18 +16604,25 @@ Function FUI_Initialise( W, H, D, M, Resizable=False, Border=True, Caption$="", 
 	EndIf
 	
 	app\Cam			= CreateCamera(  )
-	;Sharpen GUE text cysis145
-	;MoveEntity	(App\Cam, 0, 0, -100000)
-	MoveEntity	(App\Cam, 0, 0, -500)
 	
-	app\Pivot		= CreatePivot( app\Cam )
-	app\Aspect		= Float( H ) / W
-	app\Scale		= 2.0 / W
-	
-	app\currentFONT	= New FONT
-	;Fixed camera bug in zone editor cysis145
-	CameraRange app\Cam, 0.9, 10
-	
+ ;###########################################################################
+; Edited by clan_fd Mar 12, 2014
+; Helps sharpen GUE text
+;MoveEntity (App\Cam, 0, 0, -10000)
+MoveEntity (App\Cam, 0, 0, -500)
+; End edit
+;###########################################################################
+app\Pivot = CreatePivot( app\Cam )
+app\Aspect = Float( H ) / W
+app\Scale = 2.0 / W
+app\currentFONT = New FONT
+;#######################################################
+; Edited by clan_fd Mar 12, 2014
+; Helps fix some problems due to editing MoveEntity parameters above
+CameraRange app\Cam, 0.9, 10
+; End edit
+;#######################################################
+
 	CameraClsColor app\Cam, 100, 120, 200
 	ClearTextureFilters
 	AmbientLight 255, 255, 255
@@ -22871,14 +22878,21 @@ End Function
 
 ;#Region ---------- Skin Functions -------------
 Function FUI_SkinDefaults(  )
-
-	col = FUI_RGBToInt( 34, 108, 170 )
 	
-	;Colors
-	SC_FORM										= FUI_RGBToInt( 51, 51, 51 ) ;Title Bar [230, 230, 230]
-	SC_FORM_BORDER								= FUI_RGBToInt( 0, 0, 0 ) ; Main Window Border
+;############################################################ [001]
+; Edited by clan_fd Mar 12, 2014
+; Change GUI color from red to blue
+; col = FUI_RGBToInt( 158, 11, 14 )
+; Modern Dark Theme Update
+col = FUI_RGBToInt( 0, 122, 204 )
+; End edit
+;############################################################
+
+;Colors
+	SC_FORM										= FUI_RGBToInt( 45, 45, 48 ) ;Title Bar [230, 230, 230]
+	SC_FORM_BORDER								= FUI_RGBToInt( 63, 63, 70 ) ; Main Window Border
 	SC_TITLEBAR									= col
-	SC_TITLEBAR_TEXT							= FUI_RGBToInt( 200, 200, 200 ) ;Title Bar Text in Pop-Up windows [255, 255, 255]
+	SC_TITLEBAR_TEXT							= FUI_RGBToInt( 220, 220, 220 ) ;Title Bar Text in Pop-Up windows [255, 255, 255]
 	SC_MENUBAR									= FUI_RGBToInt( 230, 230, 230 ) 
 	SC_MENUBAR_BORDER							= FUI_RGBToInt( 255, 255, 255 ) 
 	SC_STATUSBAR								= FUI_RGBToInt( 210, 210, 210 ) 
