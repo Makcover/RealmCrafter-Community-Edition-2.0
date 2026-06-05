@@ -594,6 +594,8 @@ Function BVM_ROTATEACTOR(Param1%, Param2#)
 			If A2\RNID > 0 Then RCE_Send(Host, A2\RNID, P_RepositionActor, Pa$, True)
 			A2 = A2\NextInZone
 		Wend
+		; Anti-Cheat: Reset move timer
+		Actor\LastMoveUpdate = MilliSecs()
 	EndIf
 End Function
 
@@ -2686,4 +2688,29 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Returns the handle of the actor that is executing the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Returns the handle of the target actor for the script.")
+	RegisterCommandMetadata("MOVEACTOR", "Actor:Int,X:Float,Y:Float,Z:Float", "Moves an actor to a specific position.")
+	RegisterCommandMetadata("ROTATEACTOR", "Actor:Int,Yaw:Float", "Rotates an actor.")
+	RegisterCommandMetadata("GIVEITEM", "Actor:Int,ItemName:String,Amount:Int", "Gives an item to an actor.")
+	RegisterCommandMetadata("GIVEXP", "Actor:Int,Amount:Int", "Gives experience points to an actor.")
+	RegisterCommandMetadata("SETATTRIBUTE", "Actor:Int,Attribute:String,Value:Int", "Sets an actor's attribute value.")
+	RegisterCommandMetadata("WARP", "Actor:Int,Zone:String,Portal:String", "Warps an actor to another zone.")
+	RegisterCommandMetadata("PLAYSOUND", "Actor:Int,SoundID:Int", "Plays a sound for an actor.")
+	RegisterCommandMetadata("OUTPUT", "Actor:Int,Message:String", "Sends a chat message to an actor.")
 End Function

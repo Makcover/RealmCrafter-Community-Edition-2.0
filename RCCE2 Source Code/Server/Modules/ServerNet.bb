@@ -1339,6 +1339,32 @@ Function UpdateNetwork()
 						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
 						;DistZ# = Abs(NewZ# - AI\OldZ#)
 						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+						; Anti-Cheat: Validate movement speed
+						TimeElapsed = MilliSecs() - AI\LastMoveUpdate
+						If TimeElapsed > 0 And AI\LastMoveUpdate > 0
+							; Calculate max allowed speed
+							MaxSpeed# = 1.5
+							If AI\Attributes\Maximum[SpeedStat] > 0
+								MaxSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+							EndIf
+							If AI\IsRunning Then MaxSpeed# = MaxSpeed# * 2.0
+
+							MaxDist# = MaxSpeed# * (Float#(TimeElapsed) / WorldUpdateMS) * 1.5 ; 1.5x buffer for latency
+
+							ActualDist# = Sqr((NewX# - AI\OldX#)*(NewX# - AI\OldX#) + (NewZ# - AI\OldZ#)*(NewZ# - AI\OldZ#))
+
+							If ActualDist# > MaxDist# And ActualDist# > 2.0
+								; Speed violation! Rubberband player back
+								Pa$ = "M" + RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\X#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\Z#)
+								Pa$ = Pa$ + Chr$(0) + Chr$(0)
+								RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+								AI\IgnoreUpdate = 1
+								AI\LastMoveUpdate = MilliSecs()
+								Goto NextMessage
+							EndIf
+						EndIf
+						AI\LastMoveUpdate = MilliSecs()
+
 						AI\X# = NewX#
 						AI\Z# = NewZ#
 						AI\OldX# = AI\X#
@@ -1862,6 +1888,9 @@ Function UpdateNetwork()
 							Offset = Offset + 1 + PwdLen
 							Number = Asc(Mid$(M\MessageData$, Offset, 1))
 							If Number > -1 And Number < 10
+								; Anti-Cheat: Reset move timer
+								A\Character[Number]\LastMoveUpdate = MilliSecs()
+
 								; Send character data
 								Pa$ = RCE_StrFromInt$(A\Character[Number]\Gold, 4) + RCE_StrFromInt$(A\Character[Number]\Reputation, 2)
 								Pa$ = Pa$ + RCE_StrFromInt$(A\Character[Number]\Level, 2) + RCE_StrFromInt$(A\Character[Number]\XP, 4)
@@ -2136,6 +2165,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 
