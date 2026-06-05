@@ -14,8 +14,8 @@ AppTitle "Project Manager"
 ;Include Modules
 Include "Modules\F-UI.bb"
 
-Global GUE_width  = 550
-Global GUE_height = 300
+Global GUE_width  = 800
+Global GUE_height = 500
 
 Global Version$   = "v3.0"
 Global Team$ 	 = "Cysis145, Terrier"
