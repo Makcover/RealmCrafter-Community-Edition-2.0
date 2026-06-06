@@ -1329,7 +1329,36 @@ Function UpdateNetwork()
 						AI\IsRunning = RCE_IntFromStr(Mid$(M\MessageData$, 21, 1))
 						AI\WalkingBackward = RCE_IntFromStr(Mid$(M\MessageData$, 22, 1))
 
+						; Movement Validation (Anti-Cheat)
+						Local MaxSpeed# = 1.5
+						If SpeedStat > -1
+							If AI\Attributes\Maximum[SpeedStat] > 0
+								MaxSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+							EndIf
+						EndIf
+						If AI\IsRunning = True Then MaxSpeed# = MaxSpeed# * 2.0
+
+						; Calculate distance from last position
+						Local DX# = NewX# - AI\X#
+						Local DZ# = NewZ# - AI\Z#
+						Local Traveled# = Sqr(DX#*DX# + DZ#*DZ#)
 						
+						; Max allowed distance including latency buffer (x1.5 of expected max speed per update cycle)
+						Local Elapsed% = MilliSecs() - AI\LastMoveUpdate
+						If Elapsed < 1 Then Elapsed = 1
+						Local MaxAllowed# = (MaxSpeed# * Float#(Elapsed) / 33.33) * 1.5 ; 33.3ms is standard world update interval
+
+						; Check for violation (if not teleporting/respawning)
+						If Traveled# > MaxAllowed# And AI\LastMoveUpdate > 0
+							; Rubberband back
+							Pa$ = "M" + RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\X#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\Z#)
+							Pa$ = Pa$ + RCE_StrFromInt$(0, 1) + RCE_StrFromInt$(0, 1)
+							RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+							AI\LastMoveUpdate = MilliSecs()
+							Goto NextMessage
+						EndIf
+						AI\LastMoveUpdate = MilliSecs()
+
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
@@ -1523,6 +1552,7 @@ Function UpdateNetwork()
 								AssignRuntimeID(A\Character[Number])
 								Ar.Area = FindArea(A\Character[Number]\Area$)
 								SetArea(A\Character[Number], Ar, 0, -1, -1, A\Character[Number]\X#, A\Character[Number]\Y#, A\Character[Number]\Z#)
+								A\Character[Number]\LastMoveUpdate = MilliSecs()
 								; Run login script
 								ThreadScript("Login", "Main", Handle(A\Character[Number]), 0)
 								; Send action bar data, runtime ID and XP bar level
@@ -2136,6 +2166,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 
