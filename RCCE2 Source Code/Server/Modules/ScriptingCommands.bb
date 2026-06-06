@@ -605,6 +605,7 @@ Function BVM_MOVEACTOR(Param1%, Param2#, Param3#, Param4#, Param5%=0, Param6%=0)
 		Actor\Z# = Param4#
 		Actor\DestX# = Actor\X#
 		Actor\DestZ# = Actor\Z#
+		Actor\LastMoveUpdate = MilliSecs()
 		Pa$ = "M" + RCE_StrFromInt$(Actor\RuntimeID, 2) + RCE_StrFromFloat$(Actor\X#) + RCE_StrFromFloat$(Actor\Y#) + RCE_StrFromFloat$(Actor\Z#)
 		Pa$ = Pa$ + RCE_StrFromInt$(Param5%, 1) + RCE_StrFromInt$(Param6%, 1)
 		AInstance.AreaInstance = Object.AreaInstance(Actor\ServerArea)
@@ -2686,4 +2687,39 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+Function InitScriptingMetadata()
+	Local M.ScriptCommandMetadata
+
+	M = New ScriptCommandMetadata
+	M\Name$ = "ACTOR"
+	M\Parameters$ = ""
+	M\Description$ = "Returns the handle of the actor that triggered the script."
+
+	M = New ScriptCommandMetadata
+	M\Name$ = "CONTEXTACTOR"
+	M\Parameters$ = ""
+	M\Description$ = "Returns the handle of the secondary actor involved in the script trigger."
+
+	M = New ScriptCommandMetadata
+	M\Name$ = "MOVEACTOR"
+	M\Parameters$ = "Actor:Int,X:Float,Y:Float,Z:Float"
+	M\Description$ = "Moves the specified actor to a new position."
+
+	M = New ScriptCommandMetadata
+	M\Name$ = "GIVEITEM"
+	M\Parameters$ = "Actor:Int,ItemName:String,Amount:Int"
+	M\Description$ = "Gives or takes items from an actor's inventory."
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
 End Function
