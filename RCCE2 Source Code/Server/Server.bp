@@ -91,6 +91,7 @@ Const PortalLockTime = 35000
 Global MaxAccountChars
 Global StartArea$, StartGold, StartReputation
 Global ForcePortals = True
+Global OfflineMode = False
 Global CombatDelay, CombatFormula
 Global CombatRatingAdjust ; How much is an actor's rating with a faction reduced after killing a member?
 Global AllowAccountCreation ; Is the client allowed to create new accounts?
@@ -160,6 +161,7 @@ If Number = -1 Then RuntimeError("Could not open Data\Server Data\Projectiles.da
 Number = LoadAccounts() : WriteLog(MainLog, "Loaded " + Str$(Number) + " accounts...")
 Number = LoadScripts() : WriteLog(MainLog, "Loaded " + Str$(Number) + " scripts...")
 Number = CompileModules(): WriteLog(MainLog, "Compiled " + Str$(Number) + " Modules...")
+InitScriptingMetadata()
 Result = LoadSuperGlobals("Data\Server Data\Superglobals.dat") : WriteLog(MainLog, "Loaded superglobal variables...")
 ; Load zones
 Dir = ReadDir("Data\Server Data\Areas")
@@ -197,6 +199,7 @@ If F = 0 Then RuntimeError("Could not open Data\Server Data\Misc.dat!")
 	StartGold = ReadInt(F)
 	StartReputation = ReadInt(F)
 	ForcePortals = ReadByte(F)
+	If Not Eof(F) Then OfflineMode = ReadByte(F)
 	CombatDelay = ReadShort(F)
 	CombatFormula = ReadByte(F)
 	WeaponDamage = ReadByte(F)
@@ -239,7 +242,7 @@ Next
 ThreadScript("Startup", "Main", 0, 0)
 
 ; Unlock server if commandline argument present
-If Instr(Upper$(CommandLine$()), "-UNLOCK") > 0
+If Instr(Upper$(CommandLine$()), "-UNLOCK") > 0 Or OfflineMode = True
 	ServerLocked = False
 
 	WriteLog(MainLog, "Updates Server Unlocked", True, True)
