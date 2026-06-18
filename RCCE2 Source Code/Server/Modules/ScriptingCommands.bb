@@ -594,6 +594,7 @@ Function BVM_ROTATEACTOR(Param1%, Param2#)
 			If A2\RNID > 0 Then RCE_Send(Host, A2\RNID, P_RepositionActor, Pa$, True)
 			A2 = A2\NextInZone
 		Wend
+		If Actor\RNID > 0 Then Actor\LastMoveUpdate = MilliSecs()
 	EndIf
 End Function
 
@@ -2686,4 +2687,19 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
+Function InitScriptingMetadata()
+	Local M.ScriptCommandMetadata
+
+	M = New ScriptCommandMetadata : M\Name$ = "ACTOR" : M\Description$ = "Returns the handle of the actor that triggered the script."
+	M = New ScriptCommandMetadata : M\Name$ = "CONTEXTACTOR" : M\Description$ = "Returns the handle of the target actor of the script."
+	M = New ScriptCommandMetadata : M\Name$ = "GIVEITEM" : M\Parameters$ = "Actor, ItemName, Amount" : M\Description$ = "Gives an item to an actor."
+	M = New ScriptCommandMetadata : M\Name$ = "MOVEACTOR" : M\Parameters$ = "Actor, X, Y, Z" : M\Description$ = "Moves an actor to a new position."
+	M = New ScriptCommandMetadata : M\Name$ = "ROTATEACTOR" : M\Parameters$ = "Actor, Yaw" : M\Description$ = "Rotates an actor."
+	M = New ScriptCommandMetadata : M\Name$ = "OUTPUT" : M\Parameters$ = "Actor, Message" : M\Description$ = "Sends a message to a player's chat."
+	M = New ScriptCommandMetadata : M\Name$ = "SQLSAFE" : M\Parameters$ = "String" : M\Description$ = "Sanitizes a string for SQL queries."
 End Function
