@@ -214,6 +214,7 @@ Function BVM_InitStringConst_BVM_MAIN_CMD_SET_DEF_$()
 	s = s + "Function MYSQLGETVAR<BVM_MYSQLGETVAR>$(PARAM1%,PARAM2$)"+Chr(10)
 	s = s + "Function MYSQLFREEQUERY<BVM_MYSQLFREEQUERY>(PARAM1%)"+Chr(10)
 	s = s + "Function MYSQLFREEROW<BVM_MYSQLFREEROW>(PARAM1%)"+Chr(10)
+	s = s + "Function SQLSAFE<BVM_SQLSAFE>$(PARAM1$)"+Chr(10)
 	s = s + "Function SQLACCOUNTID<BVM_SQLACCOUNTID>%(PARAM1%)"+Chr(10)
 	s = s + "Function SQLACTORID<BVM_SQLACTORID>%(PARAM1%)"+Chr(10)
 	s = s + "Function GETRUNTIMEID<BVM_GETRUNTIMEID>%(PARAM1%)"+Chr(10)
@@ -1690,6 +1691,9 @@ Function BVM_Invoke%(withTimeOut% = 0)
 			Case 578
 				sparam0$ = BVM_PopString()
 				BVM_PushInt(BVM_ZONEOUTDOORS(sparam0$))
+			Case 579
+				sparam0$ = BVM_PopString()
+				BVM_PushString(BVM_SQLSAFE(sparam0$))
 			Default 
 				BVM_SetLastError(BVM_ERR_ERROR%, "Fatal error : unknown command of id " + BVM_IntToStr(ret%) + ", the invoker seems to be out of sync with the 'rc_standard' command set")
 				BVM_ReportDebugError(BVM_GetLastErrorMsg())

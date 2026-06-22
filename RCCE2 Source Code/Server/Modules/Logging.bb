@@ -47,13 +47,16 @@ Function StartLog(Logname$, Append = True)
 End Function
 
 ; Adds an entry to a log file
-Function WriteLog(LogHandle, Dat$, Timestamp = True, Datestamp = False)
+Function WriteLog(LogHandle, Dat$, Timestamp = True, Datestamp = False, isError = False, isCritical = False)
+	If isError Then Dat$ = "ERROR: " + Dat$
+	If isCritical Then Dat$ = "CRITICAL: " + Dat$
 
 	If Timestamp = True Then Dat$ = "[" + LSet$(CurrentTime$(), 8) + "]  " + Dat$
 	If Datestamp = True Then Dat$ = "[" + LSet$(CurrentDate$(), 11) + "]  " + Dat$
 
 	WriteLine(LogHandle, Dat$)
-
+	; In debug mode, print to console as well
+	If LogMode = 1 Then Print Dat$
 End Function
 
 ; Closes a log file
