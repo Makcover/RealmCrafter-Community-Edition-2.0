@@ -37,6 +37,13 @@ End Type
 ; Get a counter on how many open threads there are
 Global BBThreadCount = 0
 
+; Sanitizes a string for SQL queries
+Function SQLSafe$(S$)
+	S$ = Replace$(S$, "\", "\\")
+	S$ = Replace$(S$, "'", "''")
+	Return S$
+End Function
+
 ; Update all BB Threads
 Function My_UpdateThreads()
 	
@@ -89,13 +96,13 @@ End Function
 			
 ; Add a new account to the DB
 Function My_AddAccount(User$, Pass$, Email$)
-	
+	Local SUser$ = SQLSafe$(User$), SPass$ = SQLSafe$(Pass$), SEmail$ = SQLSafe$(Email$)
 	; Add New Account (Revision: Specifiy fieldnames - Tracers Suggstion)
-	Result = SQLQuery(hSQL,"INSERT INTO `rc_accounts` (`username`,`password`,`email`,`isdm`,`isbanned`) VALUES ('"+User$+"','"+Pass$+"','"+Email$+"','0','0')")
+	Result = SQLQuery(hSQL,"INSERT INTO `rc_accounts` (`username`,`password`,`email`,`isdm`,`isbanned`) VALUES ('"+SUser$+"','"+SPass$+"','"+SEmail$+"','0','0')")
 	
 	; If the query failed, let people know
 	If Not Result Then
-		WriteLog(MainLog,"Error adding user account for: " + User$,True,True)
+		WriteLog(MainLog,"Error adding user account for: " + User$,True,True,True,True)
 		End
 	End If
 	
@@ -106,9 +113,9 @@ End Function
 
 ; Check if an account exists
 Function My_AccountExists(User$)
-	
+	Local SUser$ = SQLSafe$(User$)
 	; Find the account
-	Result = SQLQuery(hSQL,"SELECT `account_id` FROM `rc_accounts` WHERE `username` LIKE '"+User$+"'")
+	Result = SQLQuery(hSQL,"SELECT `account_id` FROM `rc_accounts` WHERE `username` LIKE '"+SUser$+"'")
 	
 	; Grab the row, and free the query
 	Row = SQLFetchRow(Result)
@@ -150,22 +157,22 @@ End Function
 
 ; Load an account
 Function My_LoadAccount.Account(User$, Pass$, Force)
-
+	Local SUser$ = SQLSafe$(User$)
 	; Reason for failure/success
 	My_Reason = 0
 	
 	If hSQL = 0 Then writelog(MainLog, "SQL Stream was terminated! Accounts can not be looked up.")
 	; Find the account
-	Result = SQLQuery(hSQL, "SELECT * FROM `rc_accounts` WHERE `username` = '"+User$+"'")
+	Result = SQLQuery(hSQL, "SELECT * FROM `rc_accounts` WHERE `username` = '"+SUser$+"'")
 	
 	; The query itself shouldn't fail, this is just debugging code
-	If Not Result Then WriteLog(MainLog,"Error Executing Query (Loading Account "+Chr(34)+User+Chr(34)+")",True,True)
+	If Not Result Then WriteLog(MainLog,"Error Executing Query (Loading Account "+Chr(34)+User+Chr(34)+")",True,True,True)
 	
 	; Check the account exists
 	If SQLRowCount(Result) <> 1 And Force = False Then
 	
 		; If there is more than one row, this shouldn't have happened. Bad management maybe?
-		If SQLRowCount(Result)>1 Then WriteLog(MainLog,"Error: More than one account of the same name has been made. How did this happen?",True,True):Shutdown():End
+		If SQLRowCount(Result)>1 Then WriteLog(MainLog,"Error: More than one account of the same name has been made. How did this happen?",True,True,True,True):Shutdown():End
 		
 		; Return the failure
 		My_Reason = MY_NOACCOUNT
@@ -353,8 +360,9 @@ End Function
 
 ; Check if an actor exists
 Function My_ActorExists(ActorName$)
+	Local SName$ = SQLSafe$(ActorName$)
 	; Find the account
-	Result = SQLQuery(hSQL,"SELECT * FROM `rc_actorinstance` WHERE `name` LIKE '"+ActorName$+"'")
+	Result = SQLQuery(hSQL,"SELECT * FROM `rc_actorinstance` WHERE `name` LIKE '"+SName$+"'")
 	
 	; Grab the row, and free the query
 	Local Count% = SQLRowCount(Result)
@@ -380,8 +388,10 @@ Function My_SaveActorInstance(A.ActorInstance, Q.QuestLog, C.ActionbarData, IsSl
 		FreeSQLQuery(Result)
 	End If
 	
+	Local SArea$ = SQLSafe$(A\Area$), SName$ = SQLSafe$(A\Name$), STag$ = SQLSafe$(A\Tag$), SScript$ = SQLSafe$(A\Script$), SDScript$ = SQLSafe$(A\DeathScript$)
+
 	; Update their instance, long query :)
-	FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_actorinstance` SET `actorid` = '"+A\Actor\ID+"', `area` = '"+A\Area$+"',`name` = '"+A\Name$+"',`tag` = '"+A\Tag$+"',`teamid` = '"+A\TeamID%+"',`x` = '"+A\X#+"',`y` = '"+A\Y#+"',`z` = '"+A\Z#+"',`gender` = '"+A\Gender+"',`xp` = '"+A\XP+"',`level` = '"+A\Level+"',`face` = '"+A\FaceTex+"',`hair` = '"+A\Hair+"',`beard` = '"+A\Beard+"',`body` = '"+A\BodyTex+"',`script` = '"+A\Script$+"',`dscript` = '"+A\DeathScript$+"',`rep` = '"+A\Reputation+"',`gold` = '"+A\Gold+"',`slaves` = '"+A\NumberOfSlaves+"',`homefaction` = '"+A\HomeFaction+"', `isslave` = '"+IsSlave+"', `slot` = '"+Parent+"', `xpbarlev` = '"+A\XPBarLevel+"' WHERE `id` = '"+A\My_ID+"'"))
+	FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_actorinstance` SET `actorid` = '"+A\Actor\ID+"', `area` = '"+SArea$+"',`name` = '"+SName$+"',`tag` = '"+STag$+"',`teamid` = '"+A\TeamID%+"',`x` = '"+A\X#+"',`y` = '"+A\Y#+"',`z` = '"+A\Z#+"',`gender` = '"+A\Gender+"',`xp` = '"+A\XP+"',`level` = '"+A\Level+"',`face` = '"+A\FaceTex+"',`hair` = '"+A\Hair+"',`beard` = '"+A\Beard+"',`body` = '"+A\BodyTex+"',`script` = '"+SScript$+"',`dscript` = '"+SDScript$+"',`rep` = '"+A\Reputation+"',`gold` = '"+A\Gold+"',`slaves` = '"+A\NumberOfSlaves+"',`homefaction` = '"+A\HomeFaction+"', `isslave` = '"+IsSlave+"', `slot` = '"+Parent+"', `xpbarlev` = '"+A\XPBarLevel+"' WHERE `id` = '"+A\My_ID+"'"))
 	
 	; Update their attributes
 	For i = 0 To 39
@@ -429,7 +439,8 @@ Function My_SaveActorInstance(A.ActorInstance, Q.QuestLog, C.ActionbarData, IsSl
 	; Update Script Globals and Memorised Spells
 	; Using two querys in one loop saves time
 	For i = 0 To 9
-		FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_scripts` SET `glob` = '"+A\ScriptGlobals$[i]+"' WHERE `id` = '"+(A\Script_ID + i)+"'"))
+		Local SGlob$ = SQLSafe$(A\ScriptGlobals$[i])
+		FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_scripts` SET `glob` = '"+SGlob$+"' WHERE `id` = '"+(A\Script_ID + i)+"'"))
 		FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_memspells` SET `mem` = '"+A\MemorisedSpells[i]+"' WHERE `id` = '"+(A\Memorised_ID + i)+"'"))
 	Next
 	
@@ -437,7 +448,8 @@ Function My_SaveActorInstance(A.ActorInstance, Q.QuestLog, C.ActionbarData, IsSl
 	; Q can be null if the actorinstance is a slave
 	If Q <> Null Then
 		For i = 0 To 499
-			FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_questlog` SET `qname` = '"+Q\EntryName$[i]+"', `qstat` = '"+Q\EntryStatus$[i]+"' WHERE `id` = '"+(Q\My_ID + i)+"'"))
+			Local SQName$ = SQLSafe$(Q\EntryName$[i]), SQStat$ = SQLSafe$(Q\EntryStatus$[i])
+			FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_questlog` SET `qname` = '"+SQName$+"', `qstat` = '"+SQStat$+"' WHERE `id` = '"+(Q\My_ID + i)+"'"))
 		Next
 	End If
 	
@@ -452,7 +464,8 @@ Function My_SaveActorInstance(A.ActorInstance, Q.QuestLog, C.ActionbarData, IsSl
 			If aaa$ = "I" Then
 				FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_actionbar` SET `slot` = '" + aaa$ + "', `dat` = '" + w% + "' WHERE `id` = '"+(C\My_ID + i)+"'"))
 			Else If aaa$ = "S" Then
-				FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_actionbar` SET `slot` = '" + aaa$ + "', `dat` = '" + bbb$ + "' WHERE `id` = '"+(C\My_ID + i)+"'"))
+				Local SDat$ = SQLSafe$(bbb$)
+				FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_actionbar` SET `slot` = '" + aaa$ + "', `dat` = '" + SDat$ + "' WHERE `id` = '"+(C\My_ID + i)+"'"))
 			Else If aaa$ = "" Then
 				FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_actionbar` SET `slot` = '', `dat` = '-1' WHERE `id` = '"+(C\My_ID + i)+"'"))
 			End If
@@ -549,8 +562,8 @@ Function My_NewActorInstance(A.ActorInstance, Q.Questlog, c.ActionbarData, IsSla
 		T\Action	= Handle(C)
 	End If
 	
-	
-	Result = SQLQuery(hSQL, "SELECT `id` FROM `rc_actorinstance` WHERE `account_id` = '" + AccountID + "' AND `name` = '" + A\Name$ + "'")
+	Local SName$ = SQLSafe$(A\Name$)
+	Result = SQLQuery(hSQL, "SELECT `id` FROM `rc_actorinstance` WHERE `account_id` = '" + AccountID + "' AND `name` = '" + SName$ + "'")
 		
 	; Fetch the character data and leave if there isn't anything left
 	Row = SQLFetchRow(Result)

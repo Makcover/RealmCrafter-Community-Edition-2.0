@@ -605,6 +605,7 @@ Function BVM_MOVEACTOR(Param1%, Param2#, Param3#, Param4#, Param5%=0, Param6%=0)
 		Actor\Z# = Param4#
 		Actor\DestX# = Actor\X#
 		Actor\DestZ# = Actor\Z#
+		Actor\LastMoveUpdate = MilliSecs()
 		Pa$ = "M" + RCE_StrFromInt$(Actor\RuntimeID, 2) + RCE_StrFromFloat$(Actor\X#) + RCE_StrFromFloat$(Actor\Y#) + RCE_StrFromFloat$(Actor\Z#)
 		Pa$ = Pa$ + RCE_StrFromInt$(Param5%, 1) + RCE_StrFromInt$(Param6%, 1)
 		AInstance.AreaInstance = Object.AreaInstance(Actor\ServerArea)
@@ -2362,6 +2363,10 @@ Function BVM_OUTPUT(Param1%, Param2$, Param3%=0, Param4%=255, Param5%=255)
 	EndIf
 End Function
 
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
+End Function
+
 Function BVM_MYSQLQUERY$(Param1$)
 	If MySQL = True Then Result$ = SQLQuery(hSQL, Param1$)
 Return Result$
@@ -2686,4 +2691,15 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Returns the handle of the actor executing the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Returns the handle of the targeted actor.")
+	RegisterCommandMetadata("MOVEACTOR", "Handle, X, Y, Z", "Teleports an actor to coordinates.")
+	RegisterCommandMetadata("ROTATEACTOR", "Handle, Yaw", "Rotates an actor.")
+	RegisterCommandMetadata("GIVEITEM", "ActorHandle, ItemName, Amount", "Gives or takes items from an actor.")
+	RegisterCommandMetadata("OUTPUT", "ActorHandle, Message", "Sends a chat message to a player.")
+	RegisterCommandMetadata("KILLACTOR", "TargetHandle, KillerHandle", "Kills the specified actor.")
+	RegisterCommandMetadata("SPAWN", "ActorID, ZoneName, X, Y, Z", "Spawns a new NPC.")
 End Function

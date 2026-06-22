@@ -52,6 +52,19 @@ Type ThreadScript
 	Field Param$
 End Type
 
+Type ScriptCommandMetadata
+	Field Name$
+	Field Params$
+	Field Description$
+End Type
+
+Function RegisterCommandMetadata(Name$, Params$, Description$)
+	M.ScriptCommandMetadata = New ScriptCommandMetadata
+	M\Name$ = Name$
+	M\Params$ = Params$
+	M\Description$ = Description$
+End Function
+
 Type ScriptInstance
 	Field Name$
 	Field hContext%

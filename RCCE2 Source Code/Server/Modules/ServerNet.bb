@@ -1333,16 +1333,50 @@ Function UpdateNetwork()
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
-						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
-						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
-						;DistX# = Abs(NewX# - AI\OldX#)
-						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
-						;DistZ# = Abs(NewZ# - AI\OldZ#)
-						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+						; --- Anti-Cheat: Movement Speed Validation ---
+						TimeDelta = MilliSecs() - AI\LastMoveUpdate
+						If TimeDelta > 0
+							; Calculate distance from last server-known position
+							DX# = NewX# - AI\OldX#
+							DZ# = NewZ# - AI\OldZ#
+							DistSq# = (DX# * DX#) + (DZ# * DZ#)
+
+							; Calculate max allowed speed
+							; Base speed is 1.5, adjusted by speed stat ratio, same as in GameServer.bp UpdateActorInstances
+							BaseSpeed# = 1.5
+							If AI\Mount <> Null
+								If AI\Mount\Attributes\Maximum[SpeedStat] > 0
+									BaseSpeed# = 1.5 * (Float#(AI\Mount\Attributes\Value[SpeedStat]) / Float#(AI\Mount\Attributes\Maximum[SpeedStat]))
+								EndIf
+							Else
+								If AI\Attributes\Maximum[SpeedStat] > 0
+									BaseSpeed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(AI\Attributes\Maximum[SpeedStat]))
+								EndIf
+							Endif
+
+							If AI\IsRunning Then BaseSpeed# = BaseSpeed# * 2.0
+
+							; Max allowed distance over TimeDelta
+							; WorldUpdateMS is typically ~33ms (30fps)
+							; Allow for some latency jitter (factor of 1.5)
+							MaxDist# = (BaseSpeed# * (Float#(TimeDelta) / WorldUpdateMS)) * 1.5
+
+							If DistSq# > (MaxDist# * MaxDist#) And DistSq# > 1.0 ; Allow small jitter
+								; Violation detected - Rubberband back to last known good position
+								Pa$ = "M" + RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\OldX#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\OldZ#)
+								Pa$ = Pa$ + RCE_StrFromInt$(0, 1) + RCE_StrFromInt$(0, 1)
+								RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+								AI\LastMoveUpdate = MilliSecs()
+								Goto NextMessage
+							EndIf
+						EndIf
+						; ---------------------------------------------
+
 						AI\X# = NewX#
 						AI\Z# = NewZ#
 						AI\OldX# = AI\X#
 						AI\OldZ# = AI\Z#
+						AI\LastMoveUpdate = MilliSecs()
 
 						; Move mount to same position if the player is riding one
 						If AI\Mount <> Null
@@ -1523,6 +1557,7 @@ Function UpdateNetwork()
 								AssignRuntimeID(A\Character[Number])
 								Ar.Area = FindArea(A\Character[Number]\Area$)
 								SetArea(A\Character[Number], Ar, 0, -1, -1, A\Character[Number]\X#, A\Character[Number]\Y#, A\Character[Number]\Z#)
+								A\Character[Number]\LastMoveUpdate = MilliSecs()
 								; Run login script
 								ThreadScript("Login", "Main", Handle(A\Character[Number]), 0)
 								; Send action bar data, runtime ID and XP bar level
@@ -1740,6 +1775,15 @@ Function UpdateNetwork()
 
 			; Account verification request
 			Case P_VerifyAccount ; :)
+				If OfflineMode
+					Pa$ = "Y"
+					For i = 0 To 9
+						Pa$ = Pa$ + RCE_StrFromInt$(0, 1) ; No characters in offline mode placeholder
+					Next
+					RCE_Send(Host, M\FromID, P_VerifyAccount, Pa$, True)
+					Goto NextMessage
+				EndIf
+
 				UsernameLen = RCE_IntFromStr(Left$(M\MessageData$, 1))
 				Username$ = Mid$(M\MessageData$, 2, UsernameLen)
 
@@ -2136,6 +2180,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 
