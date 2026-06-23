@@ -240,6 +240,9 @@ Function BVM_InitStringConst_BVM_MAIN_CMD_SET_DEF_$()
 	s = s + "Function GOTOIF<BVM_GOTOIF>(PARAM$)"+Chr(10)
 	s = s + "Function DEQUOTE<BVM_DEQUOTE>$(PARAM1$)"+Chr(10)
 	s = s + "Function MOD<BVM_MOD>#(PARAM1#, PARAM2#)"+Chr(10)
+	s = s + "Function SQLSAFE<BVM_SQLSAFE>$(Param1$)"+Chr(10)
+	s = s + "Function GETMILLISECS<BVM_GETMILLISECS>%()"+Chr(10)
+	s = s + "Function LOG<BVM_LOG>(Param1$)"+Chr(10)
 	s = s + ""+Chr(10)
 	s = s + ""+Chr(10)
 	s = s + "Function CLOSEUDPSTREAM<BVM_CLOSEUDPSTREAM>(Param1%)"+Chr(10)
@@ -1690,6 +1693,14 @@ Function BVM_Invoke%(withTimeOut% = 0)
 			Case 578
 				sparam0$ = BVM_PopString()
 				BVM_PushInt(BVM_ZONEOUTDOORS(sparam0$))
+			Case 579
+				sparam0$ = BVM_PopString()
+				BVM_PushString(BVM_SQLSAFE(sparam0$))
+			Case 580
+				BVM_PushInt(BVM_GETMILLISECS())
+			Case 581
+				sparam0$ = BVM_PopString()
+				BVM_LOG(sparam0$)
 			Default 
 				BVM_SetLastError(BVM_ERR_ERROR%, "Fatal error : unknown command of id " + BVM_IntToStr(ret%) + ", the invoker seems to be out of sync with the 'rc_standard' command set")
 				BVM_ReportDebugError(BVM_GetLastErrorMsg())

@@ -1,6 +1,27 @@
 ; Realm Crafter BVM Scripting command module by William "Mr.Bill" Steelhammer
 ; Most commands ported from Rob William' Scrpting Mosule
 
+Function InitScriptingMetadata()
+	Local M.ScriptCommandMetadata
+
+	M = New ScriptCommandMetadata : M\Name$ = "ACTOR" : M\Description$ = "Returns the handle of the actor that is executing the current script."
+	M = New ScriptCommandMetadata : M\Name$ = "CONTEXTACTOR" : M\Description$ = "Returns the handle of the contextual actor (e.g., the target of a click or attack)."
+	M = New ScriptCommandMetadata : M\Name$ = "MOVEACTOR" : M\Params$ = "ActorHandle, X, Y, Z" : M\Description$ = "Instantly teleports an actor to the specified coordinates."
+	M = New ScriptCommandMetadata : M\Name$ = "GIVEITEM" : M\Params$ = "ActorHandle, ItemName, Amount" : M\Description$ = "Gives a specified amount of an item to an actor."
+	M = New ScriptCommandMetadata : M\Name$ = "OUTPUT" : M\Params$ = "ActorHandle, Message" : M\Description$ = "Sends a message to the chat console of a player."
+	M = New ScriptCommandMetadata : M\Name$ = "GETMILLISECS" : M\Description$ = "Returns the current system time in milliseconds."
+	M = New ScriptCommandMetadata : M\Name$ = "LOG" : M\Params$ = "Message" : M\Description$ = "Writes a message to the server log."
+	M = New ScriptCommandMetadata : M\Name$ = "SQLSAFE" : M\Params$ = "String" : M\Description$ = "Sanitizes a string for use in SQL queries to prevent injection."
+End Function
+
+Function BVM_GETMILLISECS%()
+	Return MilliSecs()
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
+End Function
+
 Function BVM_ACTOR%()
 	SI.ScriptInstance = Object.ScriptInstance(hSI%)
 	If SI <> Null
@@ -2600,6 +2621,10 @@ End Function
 Function BVM_MOD#(Param1#, Param2#)
 	Result# = Param1 Mod Param2
 	Return Result
+End Function
+
+Function BVM_SQLSAFE$(Param1$)
+	Return SQLSafe$(Param1$)
 End Function
 
 Function BVM_REFRESHSCRIPTS()
