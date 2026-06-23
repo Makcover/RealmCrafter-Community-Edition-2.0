@@ -272,7 +272,7 @@ Function ActorAttack(A1.ActorInstance, A2.ActorInstance)
 				; Fixed function
 				If CombatFormula <> 4
 					; In range?
-					CheckDist# = A1\Inventory\Items[SlotI_Weapon]\Item\Range# + A1\Actor\Radius# + A2\Actor\Radius#
+					CheckDist# = A1\Inventory\Items[SlotI_Weapon]\Item\Range# + A1\Actor\Radius# + A2\Actor\Radius# + 5.0 ; 5.0 buffer for latency
 					If Dist# > CheckDist# * CheckDist# Then Return False
 
 					; Tell other players in the same area
@@ -328,8 +328,8 @@ Function ActorAttack(A1.ActorInstance, A2.ActorInstance)
 	If A1\FactionRatings[A2\HomeFaction] > 150 Then Return False
 
 	; Check distance is acceptable
-	CheckDist# = 7.0 + A1\Actor\Radius# + A2\Actor\Radius#
-	If Dist# > CheckDist# * CheckDist# Then Return False
+	CheckDist# = 2.0 + A1\Actor\Radius# + A2\Actor\Radius# ; 2.0 buffer for latency (Base melee is ~5.0)
+	If Dist# > (5.0 + CheckDist#) * (5.0 + CheckDist#) Then Return False
 
 	; Store time of attack
 	A1\LastAttack = MilliSecs()
@@ -1076,6 +1076,7 @@ Function SetArea(A.ActorInstance, Ar.Area, Instance, Waypoint = -1, Portal = 0, 
 	A\DestZ# = A\Z#
 	A\OldX# = A\X#
 	A\OldZ# = A\Z#
+	A\LastMoveUpdate = MilliSecs()
 
 	; Actor is human
 	If A\RNID > 0

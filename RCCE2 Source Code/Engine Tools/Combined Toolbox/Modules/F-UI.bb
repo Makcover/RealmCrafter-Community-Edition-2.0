@@ -1165,12 +1165,12 @@ Global SC_VIEW_BORDER_SEL								= 0
 Global SKIN_ENABLED									= False
 Global SKIN_PATH$									= "skins\default\"
 
-Global FONT_WINDOW_FACE$							= "Arial"
-Global FONT_WINDOW_SIZE								= 14
-Global FONT_MENU_FACE$								= "Arial"
-Global FONT_MENU_SIZE								= 14
-Global FONT_GADGET_FACE$							= "Arial"
-Global FONT_GADGET_SIZE								= 14
+Global FONT_WINDOW_FACE$							= "Segoe UI"
+Global FONT_WINDOW_SIZE								= 16
+Global FONT_MENU_FACE$								= "Segoe UI"
+Global FONT_MENU_SIZE								= 16
+Global FONT_GADGET_FACE$							= "Segoe UI"
+Global FONT_GADGET_SIZE								= 16
 
 Global WINDOW_BORDER								= True
 
@@ -4234,7 +4234,7 @@ End Function
 ;#End Region
 
 ;#Region ---------- Create Gadgets -------------
-Function FUI_Window( X, Y, W, H, Caption$="Window", Icon$=0, Flags=WS_TITLEBAR Or WS_ALLBUTTONS, Buttons=0 )
+Function FUI_Window( X, Y, W, H, Caption$="Window", Icon$=0, Flags=WS_TITLEBAR Or WS_ALLBUTTONS, Buttons=0 ) ;[001]
 	
 	gad.Window				= New Window
 	
@@ -8767,7 +8767,7 @@ Function FUI_BuildGroupBox( gad.GroupBox )
 	
 	SetBuffer TextureBuffer( tex )
 	
-	FUI_SetColor SC_GADGETTEXT
+	FUI_SetColor SC_GADGET_TEXT
 	FUI_Text tex, 0, 0, gad\Caption
 	
 	FreeTexture tex
@@ -8823,7 +8823,7 @@ Function FUI_BuildImageBox( gad.ImageBox )
 	EndIf
 	
 	If (gad\Flags And CS_BORDER) = CS_BORDER
-		FUI_SetColor SC_GADGET_BORDER
+		FUI_SetColor SC_GADGET ;[####]
 		Rect 0, 0, gad\W, gad\H, 0
 	EndIf
 	
@@ -13769,7 +13769,7 @@ Function FUI_UpdateSpinner( ID )
 						
 						If gad\Key <> 0
 							;Numeric
-							If Chr( gad\Key ) >= 0 And Chr( gad\Key ) <= 9
+							If Chr( gad\Key ) >= "0" And Chr( gad\Key ) <= "9"
 								Caption$ = Mid( gad\Caption, 1, SX ) + Chr( gad\Key ) + Mid( gad\Caption, EX + 1 )
 								gad\Caption = Caption
 								If gad\DType = DTYPE_INTEGER
@@ -14307,7 +14307,7 @@ Function FUI_UpdateTextBox( ID )
 						
 						If gad\Key <> 0
 							;Alpha
-							If ( Chr( gad\Key ) >= "A" And Chr( gad\Key ) <= "Z" ) Or ( Chr( gad\Key ) >= "a" And Chr( gad\Key ) <= "z" ) Or gad\Key = 32 Or Chr(gad\Key) > 191
+							If ( Chr( gad\Key ) >= "A" And Chr( gad\Key ) <= "Z" ) Or ( Chr( gad\Key ) >= "a" And Chr( gad\Key ) <= "z" ) Or gad\Key = 32 Or gad\Key > 191
 								Caption$ = Mid( gad\Caption, 1, SX ) + Chr( gad\Key ) + Mid( gad\Caption, EX + 1 )
 								If Len( Caption$ ) <= gad\MaxLength Or gad\MaxLength = 0
 									gad\Caption = Caption
@@ -14322,7 +14322,7 @@ Function FUI_UpdateTextBox( ID )
 							EndIf
 							
 							;Numeric
-							If Chr( gad\Key ) >= 0 And Chr( gad\Key ) <= 9
+							If Chr( gad\Key ) >= "0" And Chr( gad\Key ) <= "9"
 								Caption$ = Mid( gad\Caption, 1, SX ) + Chr( gad\Key ) + Mid( gad\Caption, EX + 1 )
 								If Len( Caption$ ) <= gad\MaxLength Or gad\MaxLength = 0
 									gad\Caption = Caption
@@ -16604,14 +16604,25 @@ Function FUI_Initialise( W, H, D, M, Resizable=False, Border=True, Caption$="", 
 	EndIf
 	
 	app\Cam			= CreateCamera(  )
-	MoveEntity	(App\Cam, 0, 0, -100000)
-	app\Pivot		= CreatePivot( app\Cam )
-	app\Aspect		= Float( H ) / W
-	app\Scale		= 2.0 / W
 	
-	app\currentFONT	= New FONT
-	
-	CameraRange app\Cam, 0.9, 10
+ ;###########################################################################
+; Edited by clan_fd Mar 12, 2014
+; Helps sharpen GUE text
+;MoveEntity (App\Cam, 0, 0, -10000)
+MoveEntity (App\Cam, 0, 0, -500)
+; End edit
+;###########################################################################
+app\Pivot = CreatePivot( app\Cam )
+app\Aspect = Float( H ) / W
+app\Scale = 2.0 / W
+app\currentFONT = New FONT
+;#######################################################
+; Edited by clan_fd Mar 12, 2014
+; Helps fix some problems due to editing MoveEntity parameters above
+CameraRange app\Cam, 0.9, 10
+; End edit
+;#######################################################
+
 	CameraClsColor app\Cam, 100, 120, 200
 	ClearTextureFilters
 	AmbientLight 255, 255, 255
@@ -16624,6 +16635,8 @@ Function FUI_Initialise( W, H, D, M, Resizable=False, Border=True, Caption$="", 
 	
 	;Skin Defaults
 	FUI_SkinDefaults(  )
+
+	CameraClsColor app\Cam, 45, 45, 48
 	
 	;Mouse
 	FUI_SetColor( SC_WHITE )
@@ -22868,59 +22881,64 @@ End Function
 ;#Region ---------- Skin Functions -------------
 Function FUI_SkinDefaults(  )
 	
-	col											= FUI_RGBToInt( 158, 11, 14 )
-;	col											= FUI_RGBToInt( 100, 140, 180 )
+;############################################################ [001]
+; Edited by clan_fd Mar 12, 2014
+; Change GUI color from red to blue
+; col = FUI_RGBToInt( 158, 11, 14 )
+col = FUI_RGBToInt( 0, 122, 204 )
+; End edit
+;############################################################
 	
-	;Colors
-	SC_FORM										= FUI_RGBToInt( 230, 230, 230 )
-	SC_FORM_BORDER								= FUI_RGBToInt( 0, 0, 0 )
-	SC_TITLEBAR									= col
-	SC_TITLEBAR_TEXT							= FUI_RGBToInt( 255, 255, 255 )
-	SC_MENUBAR									= FUI_RGBToInt( 230, 230, 230 )
-	SC_MENUBAR_BORDER							= FUI_RGBToInt( 255, 255, 255 )
-	SC_STATUSBAR								= FUI_RGBToInt( 210, 210, 210 )
-	SC_STATUSBAR_TEXT							= FUI_RGBToInt( 0, 0, 0 )
-	SC_STATUSBAR_BORDER							= FUI_RGBToInt( 190, 190, 190 )
+;Colors
+	SC_FORM										= FUI_RGBToInt( 45, 45, 48 ) ;Title Bar [230, 230, 230]
+	SC_FORM_BORDER								= FUI_RGBToInt( 63, 63, 70 ) ; Main Window Border
+	SC_TITLEBAR									= FUI_RGBToInt( 45, 45, 48 )
+	SC_TITLEBAR_TEXT							= FUI_RGBToInt( 220, 220, 220 ) ;Title Bar Text in Pop-Up windows [255, 255, 255]
+	SC_MENUBAR									= FUI_RGBToInt( 45, 45, 48 )
+	SC_MENUBAR_BORDER							= FUI_RGBToInt( 63, 63, 70 )
+	SC_STATUSBAR								= FUI_RGBToInt( 45, 45, 48 )
+	SC_STATUSBAR_TEXT							= FUI_RGBToInt( 220, 220, 220 ) ;[0, 0, 0]
+	SC_STATUSBAR_BORDER							= FUI_RGBToInt( 63, 63, 70 )
 	
-	SC_MENUTITLE								= FUI_RGBToInt( 230, 230, 230 )
-	SC_MENUTITLE_OVER							= col
-	SC_MENUTITLE_SEL							= col
-	SC_MENUTITLE_TEXT							= FUI_RGBToInt( 0, 0, 0 )
+	SC_MENUTITLE								= FUI_RGBToInt( 45, 45, 48 )
+	SC_MENUTITLE_OVER							= FUI_RGBToInt( 62, 62, 66 )
+	SC_MENUTITLE_SEL							= FUI_RGBToInt( 0, 122, 204 )
+	SC_MENUTITLE_TEXT							= FUI_RGBToInt( 220, 220, 220 ) ; Title Bar Text [0, 0, 0]
 	SC_MENUTITLE_TEXT_OVER						= FUI_RGBToInt( 255, 255, 255 )
 	SC_MENUTITLE_TEXT_SEL						= FUI_RGBToInt( 255, 255, 255 )
-	SC_MENUTITLE_BORDER							= FUI_RGBToInt( 230, 230, 230 )
-	SC_MENUTITLE_BORDER_OVER					= FUI_RGBToInt( 0, 0, 0 )
-	SC_MENUTITLE_BORDER_SEL						= FUI_RGBToInt( 0, 0, 0 )
+	SC_MENUTITLE_BORDER							= FUI_RGBToInt( 45, 45, 48 )
+	SC_MENUTITLE_BORDER_OVER					= FUI_RGBToInt( 63, 63, 70 ) ; Title bar border button text hover
+	SC_MENUTITLE_BORDER_SEL						= FUI_RGBToInt( 0, 122, 204 ) ; Title bar border button text selected
 	
-	SC_MENUITEM									= FUI_RGBToInt( 230, 230, 230 )
-	SC_MENUITEM_OVER							= col
-	SC_MENUITEM_SEL								= col
-	SC_MENUITEM_TEXT							= FUI_RGBToInt( 0, 0, 0 )
+	SC_MENUITEM									= FUI_RGBToInt( 45, 45, 48 )
+	SC_MENUITEM_OVER							= FUI_RGBToInt( 62, 62, 66 )
+	SC_MENUITEM_SEL								= FUI_RGBToInt( 0, 122, 204 )
+	SC_MENUITEM_TEXT							= FUI_RGBToInt( 220, 220, 220 ) ; Main Menu drop down text [0,0,0]
 	SC_MENUITEM_TEXT_OVER						= FUI_RGBToInt( 255, 255, 255 )
 	SC_MENUITEM_TEXT_SEL						= FUI_RGBToInt( 255, 255, 255 )
-	SC_MENUITEM_BORDER							= FUI_RGBToInt( 230, 230, 230 )
-	SC_MENUITEM_BORDER_OVER						= FUI_RGBToInt( 0, 0, 0 )
-	SC_MENUITEM_BORDER_SEL						= FUI_RGBToInt( 0, 0, 0 )
+	SC_MENUITEM_BORDER							= FUI_RGBToInt( 45, 45, 48 )
+	SC_MENUITEM_BORDER_OVER						= FUI_RGBToInt( 63, 63, 70 )
+	SC_MENUITEM_BORDER_SEL						= FUI_RGBToInt( 0, 122, 204 )
 	
-	SC_MENUDROPDOWN								= FUI_RGBToInt( 230, 230, 230 )
-	SC_MENUDROPDOWN_BORDER						= FUI_RGBToInt( 0, 0, 0 )
-	SC_MENUDROPDOWN_STRIP						= col
+	SC_MENUDROPDOWN								= FUI_RGBToInt( 45, 45, 48 ) ; Drop down box title bar [230,230,230]
+	SC_MENUDROPDOWN_BORDER						= FUI_RGBToInt( 63, 63, 70 )
+	SC_MENUDROPDOWN_STRIP						= FUI_RGBToInt( 0, 122, 204 )
 	
-	SC_TOOLTIP									= FUI_RGBToInt( 255, 255, 225 )
-	SC_TOOLTIP_BORDER							= FUI_RGBToInt( 0, 0, 0 )
-	SC_TOOLTIP_TEXT								= FUI_RGBToInt( 0, 0, 0 )
+	SC_TOOLTIP									= FUI_RGBToInt( 45, 45, 48 ) ; Tool tip background [255,255,255]
+	SC_TOOLTIP_BORDER							= FUI_RGBToInt( 63, 63, 70 ) ;Tool Tip Border
+	SC_TOOLTIP_TEXT								= FUI_RGBToInt( 220, 220, 220 ) ;Tool Tip Text
 	
-	SC_GADGET									= FUI_RGBToInt( 210, 210, 210 )
-	SC_GADGET_TEXT								= FUI_RGBToInt( 0, 0, 0 )
-	SC_GADGET_COLOR								= col
-	SC_GADGET_COLOR_TEXT						= FUI_RGBToInt( 0, 0, 0 )
-	SC_GADGET_BORDER							= FUI_RGBToInt( 0, 0, 0 )
+	SC_GADGET									= FUI_RGBToInt( 45, 45, 48 ) ; Main Background of tabs [210, 210, 210]
+	SC_GADGET_TEXT								= FUI_RGBToInt( 220, 220, 220 ) ; Main Text of tabs [0,0,0]
+	SC_GADGET_COLOR								= FUI_RGBToInt( 62, 62, 66 )
+	SC_GADGET_COLOR_TEXT						= FUI_RGBToInt( 255, 255, 255 )
+	SC_GADGET_BORDER							= FUI_RGBToInt( 63, 63, 70 )
 	
-	SC_INPUT									= FUI_RGBToInt( 255, 255, 255 )
-	SC_INPUT_TEXT								= FUI_RGBToInt( 0, 0, 0 )
-	SC_INPUT_COLOR								= col
-	SC_INPUT_COLOR_TEXT							= FUI_RGBToInt( 0, 0, 0 )
-	SC_INPUT_BORDER								= FUI_RGBToInt( 0, 0, 0 )
+	SC_INPUT									= FUI_RGBToInt( 30, 30, 30 ) ; Input fields [255,255,255]
+	SC_INPUT_TEXT								= FUI_RGBToInt( 220, 220, 220 ) ; Input Field Text [0,0,0]
+	SC_INPUT_COLOR								= FUI_RGBToInt( 0, 122, 204 )
+	SC_INPUT_COLOR_TEXT							= FUI_RGBToInt( 255, 255, 255 ) ; Input Field Text Hover [0,0,0]
+	SC_INPUT_BORDER								= FUI_RGBToInt( 63, 63, 70 ) ; Input Field Borders [0,0,0]
 	
 	SC_VIEW										= FUI_RGBToInt( 184, 183, 187 )
 	SC_VIEW_BORDER								= FUI_RGBToInt( 0, 0, 0 )

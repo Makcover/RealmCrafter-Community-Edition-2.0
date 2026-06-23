@@ -3,6 +3,13 @@
 ; -Script SuperGlobal Array --------------------------------------------------------
 Dim SuperGlobals$(99)
 
+; Command metadata for visual scripting
+Type ScriptCommandMetadata
+	Field Name$
+	Field Params$
+	Field Description$
+End Type
+
 ; Brisk VM Required Includes -------------------------------------------------------
 Include "Modules\briskvm.bb"
 Include "Modules\RC_Standard_invoker.bb"
