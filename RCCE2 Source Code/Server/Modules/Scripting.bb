@@ -52,6 +52,12 @@ Type ThreadScript
 	Field Param$
 End Type
 
+Type ScriptCommandMetadata
+	Field Name$
+	Field Params$
+	Field Description$
+End Type
+
 Type ScriptInstance
 	Field Name$
 	Field hContext%

@@ -37,6 +37,12 @@ End Type
 ; Get a counter on how many open threads there are
 Global BBThreadCount = 0
 
+Function SQLSafe$(S$)
+	S$ = Replace$(S$, "\", "\\")
+	S$ = Replace$(S$, "'", "''")
+	Return S$
+End Function
+
 ; Update all BB Threads
 Function My_UpdateThreads()
 	
@@ -90,8 +96,12 @@ End Function
 ; Add a new account to the DB
 Function My_AddAccount(User$, Pass$, Email$)
 	
+	Local SUser$ = SQLSafe$(User$)
+	Local SPass$ = SQLSafe$(Pass$)
+	Local SEmail$ = SQLSafe$(Email$)
+
 	; Add New Account (Revision: Specifiy fieldnames - Tracers Suggstion)
-	Result = SQLQuery(hSQL,"INSERT INTO `rc_accounts` (`username`,`password`,`email`,`isdm`,`isbanned`) VALUES ('"+User$+"','"+Pass$+"','"+Email$+"','0','0')")
+	Result = SQLQuery(hSQL,"INSERT INTO `rc_accounts` (`username`,`password`,`email`,`isdm`,`isbanned`) VALUES ('"+SUser$+"','"+SPass$+"','"+SEmail$+"','0','0')")
 	
 	; If the query failed, let people know
 	If Not Result Then
@@ -107,8 +117,10 @@ End Function
 ; Check if an account exists
 Function My_AccountExists(User$)
 	
+	Local SUser$ = SQLSafe$(User$)
+
 	; Find the account
-	Result = SQLQuery(hSQL,"SELECT `account_id` FROM `rc_accounts` WHERE `username` LIKE '"+User$+"'")
+	Result = SQLQuery(hSQL,"SELECT `account_id` FROM `rc_accounts` WHERE `username` LIKE '"+SUser$+"'")
 	
 	; Grab the row, and free the query
 	Row = SQLFetchRow(Result)
@@ -154,9 +166,11 @@ Function My_LoadAccount.Account(User$, Pass$, Force)
 	; Reason for failure/success
 	My_Reason = 0
 	
+	Local SUser$ = SQLSafe$(User$)
+
 	If hSQL = 0 Then writelog(MainLog, "SQL Stream was terminated! Accounts can not be looked up.")
 	; Find the account
-	Result = SQLQuery(hSQL, "SELECT * FROM `rc_accounts` WHERE `username` = '"+User$+"'")
+	Result = SQLQuery(hSQL, "SELECT * FROM `rc_accounts` WHERE `username` = '"+SUser$+"'")
 	
 	; The query itself shouldn't fail, this is just debugging code
 	If Not Result Then WriteLog(MainLog,"Error Executing Query (Loading Account "+Chr(34)+User+Chr(34)+")",True,True)
@@ -353,8 +367,11 @@ End Function
 
 ; Check if an actor exists
 Function My_ActorExists(ActorName$)
+
+	Local SName$ = SQLSafe$(ActorName$)
+
 	; Find the account
-	Result = SQLQuery(hSQL,"SELECT * FROM `rc_actorinstance` WHERE `name` LIKE '"+ActorName$+"'")
+	Result = SQLQuery(hSQL,"SELECT * FROM `rc_actorinstance` WHERE `name` LIKE '"+SName$+"'")
 	
 	; Grab the row, and free the query
 	Local Count% = SQLRowCount(Result)
@@ -371,6 +388,12 @@ End Function
 ; Save a character
 Function My_SaveActorInstance(A.ActorInstance, Q.QuestLog, C.ActionbarData, IsSlave, AccountID, Parent)
 	
+	Local SArea$ = SQLSafe$(A\Area$)
+	Local SName$ = SQLSafe$(A\Name$)
+	Local STag$ = SQLSafe$(A\Tag$)
+	Local SScript$ = SQLSafe$(A\Script$)
+	Local SDScript$ = SQLSafe$(A\DeathScript$)
+
 	; Slave may not have been saved before
 	If IsSlave Then
 		Result = SQLQuery(hSQL, "SELECT `id` FROM `rc_actorinstance` WHERE `id` = '"+A\My_Id+"'")
@@ -381,7 +404,7 @@ Function My_SaveActorInstance(A.ActorInstance, Q.QuestLog, C.ActionbarData, IsSl
 	End If
 	
 	; Update their instance, long query :)
-	FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_actorinstance` SET `actorid` = '"+A\Actor\ID+"', `area` = '"+A\Area$+"',`name` = '"+A\Name$+"',`tag` = '"+A\Tag$+"',`teamid` = '"+A\TeamID%+"',`x` = '"+A\X#+"',`y` = '"+A\Y#+"',`z` = '"+A\Z#+"',`gender` = '"+A\Gender+"',`xp` = '"+A\XP+"',`level` = '"+A\Level+"',`face` = '"+A\FaceTex+"',`hair` = '"+A\Hair+"',`beard` = '"+A\Beard+"',`body` = '"+A\BodyTex+"',`script` = '"+A\Script$+"',`dscript` = '"+A\DeathScript$+"',`rep` = '"+A\Reputation+"',`gold` = '"+A\Gold+"',`slaves` = '"+A\NumberOfSlaves+"',`homefaction` = '"+A\HomeFaction+"', `isslave` = '"+IsSlave+"', `slot` = '"+Parent+"', `xpbarlev` = '"+A\XPBarLevel+"' WHERE `id` = '"+A\My_ID+"'"))
+	FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_actorinstance` SET `actorid` = '"+A\Actor\ID+"', `area` = '"+SArea$+"',`name` = '"+SName$+"',`tag` = '"+STag$+"',`teamid` = '"+A\TeamID%+"',`x` = '"+A\X#+"',`y` = '"+A\Y#+"',`z` = '"+A\Z#+"',`gender` = '"+A\Gender+"',`xp` = '"+A\XP+"',`level` = '"+A\Level+"',`face` = '"+A\FaceTex+"',`hair` = '"+A\Hair+"',`beard` = '"+A\Beard+"',`body` = '"+A\BodyTex+"',`script` = '"+SScript$+"',`dscript` = '"+SDScript$+"',`rep` = '"+A\Reputation+"',`gold` = '"+A\Gold+"',`slaves` = '"+A\NumberOfSlaves+"',`homefaction` = '"+A\HomeFaction+"', `isslave` = '"+IsSlave+"', `slot` = '"+Parent+"', `xpbarlev` = '"+A\XPBarLevel+"' WHERE `id` = '"+A\My_ID+"'"))
 	
 	; Update their attributes
 	For i = 0 To 39
@@ -437,7 +460,9 @@ Function My_SaveActorInstance(A.ActorInstance, Q.QuestLog, C.ActionbarData, IsSl
 	; Q can be null if the actorinstance is a slave
 	If Q <> Null Then
 		For i = 0 To 499
-			FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_questlog` SET `qname` = '"+Q\EntryName$[i]+"', `qstat` = '"+Q\EntryStatus$[i]+"' WHERE `id` = '"+(Q\My_ID + i)+"'"))
+			Local SQName$ = SQLSafe$(Q\EntryName$[i])
+			Local SQStat$ = SQLSafe$(Q\EntryStatus$[i])
+			FreeSQLQuery(SQLQuery(hSQL, "UPDATE `rc_questlog` SET `qname` = '"+SQName$+"', `qstat` = '"+SQStat$+"' WHERE `id` = '"+(Q\My_ID + i)+"'"))
 		Next
 	End If
 	
@@ -476,6 +501,12 @@ End Function
 ; Make a new actor instance
 Function My_NewActorInstance(A.ActorInstance, Q.Questlog, c.ActionbarData, IsSlave, AccountID, MsgID = 0)
 	
+	Local SArea$ = SQLSafe$(A\Area$)
+	Local SName$ = SQLSafe$(A\Name$)
+	Local STag$ = SQLSafe$(A\Tag$)
+	Local SScript$ = SQLSafe$(A\Script$)
+	Local SDScript$ = SQLSafe$(A\DeathScript$)
+
 	; This function calls SQLMakeInstance(), this is a threaded
 	;   command, and is contained within SQLDLL.dll
 	; 
@@ -513,11 +544,11 @@ Function My_NewActorInstance(A.ActorInstance, Q.Questlog, c.ActionbarData, IsSla
 	BBSetFloat(byc,2,A\Z#)
 	
 	; Set Strings
-	BBSetStr(byc,0,A\Area$)
-	BBSetStr(byc,1,A\Name$)
-	BBSetStr(byc,2,A\Tag$)
-	BBSetStr(byc,3,A\Script$)
-	BBSetStr(byc,4,A\DeathScript$)
+	BBSetStr(byc,0,SArea$)
+	BBSetStr(byc,1,SName$)
+	BBSetStr(byc,2,STag$)
+	BBSetStr(byc,3,SScript$)
+	BBSetStr(byc,4,SDScript$)
 	
 	; Set Counter
 	f = 15
