@@ -605,6 +605,7 @@ Function BVM_MOVEACTOR(Param1%, Param2#, Param3#, Param4#, Param5%=0, Param6%=0)
 		Actor\Z# = Param4#
 		Actor\DestX# = Actor\X#
 		Actor\DestZ# = Actor\Z#
+		Actor\LastMoveUpdate = MilliSecs()
 		Pa$ = "M" + RCE_StrFromInt$(Actor\RuntimeID, 2) + RCE_StrFromFloat$(Actor\X#) + RCE_StrFromFloat$(Actor\Y#) + RCE_StrFromFloat$(Actor\Z#)
 		Pa$ = Pa$ + RCE_StrFromInt$(Param5%, 1) + RCE_StrFromInt$(Param6%, 1)
 		AInstance.AreaInstance = Object.AreaInstance(Actor\ServerArea)
@@ -2686,4 +2687,23 @@ End Function
 Function BVM_DottedIP$(Param1%)
 	Result$ = DottedIP$(Param1%)
 Return Result$
+End Function
+Function RegisterCommandMetadata(Name$, Params$, Description$)
+	Local M.ScriptCommandMetadata = New ScriptCommandMetadata
+	M\Name$ = Name$
+	M\Params$ = Params$
+	M\Description$ = Description$
+End Function
+
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Returns the handle of the actor that is executing the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Returns the handle of the context actor (e.g., target of an interaction).")
+	RegisterCommandMetadata("MOVEACTOR", "ActorHandle, X, Y, Z", "Instantly repositions an actor to the specified coordinates.")
+	RegisterCommandMetadata("GIVEITEM", "ActorHandle, ItemName, Amount", "Gives a specified amount of an item to an actor.")
+	RegisterCommandMetadata("PLAYSOUND", "ActorHandle, SoundID, Global", "Plays a sound at the actor's position. If Global is true, all players in the zone hear it.")
+	RegisterCommandMetadata("ANIMATEACTOR", "ActorHandle, AnimName, Speed, Mode", "Plays a skeletal animation on the specified actor.")
+	RegisterCommandMetadata("OUTPUT", "ActorHandle, Message, R, G, B", "Sends a colored chat message to a specific player.")
+	RegisterCommandMetadata("SPAWN", "ActorID, ZoneName, X, Y, Z, Script, DeathScript, Instance", "Spawns a new AI actor in the world.")
+	RegisterCommandMetadata("WARP", "ActorHandle, ZoneName, PortalName, Instance", "Warps an actor to a different zone or portal.")
+	RegisterCommandMetadata("SETATTRIBUTE", "ActorHandle, AttributeName, Value", "Sets the current value of an actor's attribute.")
 End Function

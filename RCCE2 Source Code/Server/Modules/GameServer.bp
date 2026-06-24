@@ -1079,6 +1079,7 @@ Function SetArea(A.ActorInstance, Ar.Area, Instance, Waypoint = -1, Portal = 0, 
 
 	; Actor is human
 	If A\RNID > 0
+		A\LastMoveUpdate = MilliSecs()
 		; Run entry/exit scripts
 		If Ar\EntryScript$ <> "" Then ThreadScript(Ar\EntryScript$, "Main", Handle(A), 0)
 		If OldAr <> Null
