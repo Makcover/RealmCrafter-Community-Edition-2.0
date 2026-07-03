@@ -1329,16 +1329,39 @@ Function UpdateNetwork()
 						AI\IsRunning = RCE_IntFromStr(Mid$(M\MessageData$, 21, 1))
 						AI\WalkingBackward = RCE_IntFromStr(Mid$(M\MessageData$, 22, 1))
 
-						
+						; Anti-cheat: movement validation
+						; Calculate distance moved since last update
+						DistX# = NewX# - AI\OldX#
+						DistZ# = NewZ# - AI\OldZ#
+						Dist# = Sqr#(DistX#*DistX# + DistZ#*DistZ#)
+
+						; Get allowed speed
+						MaxSpd = AI\Attributes\Maximum[SpeedStat]
+						If MaxSpd <= 0 Then MaxSpd = 1.5 ; Default if not set
+						Speed# = 1.5 * (Float#(AI\Attributes\Value[SpeedStat]) / Float#(MaxSpd))
+						If AI\WalkingBackward = True Then Speed# = Speed# / 2.0
+						If AI\IsRunning = True Then Speed# = Speed# * 2.0
+
+						; Validate distance over time
+						TimeDelta = MilliSecs() - AI\LastMoveUpdate
+						If TimeDelta > 0
+							AllowedDist# = (Speed# * (Float#(TimeDelta) / 33.33)) + 2.0 ; Buffer for latency
+							If Dist# > AllowedDist#
+								; Rubberband player back to last valid position
+								Pa$ = "M" + RCE_StrFromInt$(AI\RuntimeID, 2) + RCE_StrFromFloat$(AI\OldX#) + RCE_StrFromFloat$(AI\Y#) + RCE_StrFromFloat$(AI\OldZ#)
+								Pa$ = Pa$ + Chr$(0) + Chr$(0)
+								RCE_Send(Host, AI\RNID, P_RepositionActor, Pa$, True)
+								AI\IgnoreUpdate = 1
+								AI\LastMoveUpdate = MilliSecs()
+								Goto NextMessage
+							EndIf
+						EndIf
+						AI\LastMoveUpdate = MilliSecs()
+
 						; Players cannot run backwards, this will prevent cheaters from doing so
 						If AI\WalkingBackward = True Then AI\IsRunning = False
 
-						; Adjust to new x/z if they are less far than expected (i.e. client has undergone collision)
-						; Cannot just replace values because client could then lie about the values for an easy speed cheat!
-						;DistX# = Abs(NewX# - AI\OldX#)
-						;If DistX# < Abs(AI\X# - AI\OldX#) Then AI\X# = NewX#
-						;DistZ# = Abs(NewZ# - AI\OldZ#)
-						;If DistZ# < Abs(AI\Z# - AI\OldZ#) Then AI\Z# = NewZ#
+						; Adjust to new x/z
 						AI\X# = NewX#
 						AI\Z# = NewZ#
 						AI\OldX# = AI\X#
@@ -1521,6 +1544,7 @@ Function UpdateNetwork()
 								SetLoginStatus(A, Number)
 								A\Character[Number]\RNID = M\FromID
 								AssignRuntimeID(A\Character[Number])
+								A\Character[Number]\LastMoveUpdate = MilliSecs()
 								Ar.Area = FindArea(A\Character[Number]\Area$)
 								SetArea(A\Character[Number], Ar, 0, -1, -1, A\Character[Number]\X#, A\Character[Number]\Y#, A\Character[Number]\Z#)
 								; Run login script
@@ -1742,6 +1766,11 @@ Function UpdateNetwork()
 			Case P_VerifyAccount ; :)
 				UsernameLen = RCE_IntFromStr(Left$(M\MessageData$, 1))
 				Username$ = Mid$(M\MessageData$, 2, UsernameLen)
+
+				If OfflineMode = True
+					RCE_Send(Host, M\FromID, P_VerifyAccount, "Y" + String$(Chr$(0), 10), True)
+					Goto NextMessage
+				EndIf
 
 				; MySQL version
 				If MySQL = True
@@ -2136,6 +2165,7 @@ Function UpdateNetwork()
 		        If Exists = False Then RCE_Send(Host, M\FromID, P_DeleteCharacter, "N", True)
 
 		End Select
+		.NextMessage
 		Delete M
 	Next
 

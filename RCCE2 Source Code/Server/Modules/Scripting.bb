@@ -71,6 +71,12 @@ Type ScriptInstance
 	Field Thread%
 End Type
 
+Type ScriptCommandMetadata
+	Field Name$
+	Field Params$
+	Field Description$
+End Type
+
 ; Maps a script and places it on the execution stack
 Function RunScript(SS.ScriptSource, Func$, AI.ActorInstance, AIContext.ActorInstance, Param$ = "")
 	; This function maps the module to the execution context in preperation to being run

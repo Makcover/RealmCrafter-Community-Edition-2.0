@@ -1,6 +1,21 @@
 ; Realm Crafter BVM Scripting command module by William "Mr.Bill" Steelhammer
 ; Most commands ported from Rob William' Scrpting Mosule
 
+Function InitScriptingMetadata()
+	RegisterCommandMetadata("ACTOR", "", "Returns the handle of the actor executing the script.")
+	RegisterCommandMetadata("CONTEXTACTOR", "", "Returns the handle of the context actor (e.g. target).")
+	RegisterCommandMetadata("MOVEACTOR", "ActorHandle, X, Y, Z", "Moves an actor to specific coordinates.")
+	RegisterCommandMetadata("GIVEITEM", "ActorHandle, ItemName, Amount", "Gives or takes items from an actor.")
+	RegisterCommandMetadata("LOG", "Message", "Writes a message to the server log.")
+End Function
+
+Function RegisterCommandMetadata(Name$, Params$, Description$)
+	M.ScriptCommandMetadata = New ScriptCommandMetadata
+	M\Name$ = Name$
+	M\Params$ = Params$
+	M\Description$ = Description$
+End Function
+
 Function BVM_ACTOR%()
 	SI.ScriptInstance = Object.ScriptInstance(hSI%)
 	If SI <> Null
@@ -605,6 +620,8 @@ Function BVM_MOVEACTOR(Param1%, Param2#, Param3#, Param4#, Param5%=0, Param6%=0)
 		Actor\Z# = Param4#
 		Actor\DestX# = Actor\X#
 		Actor\DestZ# = Actor\Z#
+		Actor\LastMoveUpdate = MilliSecs()
+		Actor\IgnoreUpdate = 1
 		Pa$ = "M" + RCE_StrFromInt$(Actor\RuntimeID, 2) + RCE_StrFromFloat$(Actor\X#) + RCE_StrFromFloat$(Actor\Y#) + RCE_StrFromFloat$(Actor\Z#)
 		Pa$ = Pa$ + RCE_StrFromInt$(Param5%, 1) + RCE_StrFromInt$(Param6%, 1)
 		AInstance.AreaInstance = Object.AreaInstance(Actor\ServerArea)
@@ -1666,6 +1683,10 @@ End Function
 
 Function BVM_SCRIPTLOG(Param1$="")
 	WriteLog(MainLog, "Script log: " + Param1$)
+End Function
+
+Function BVM_LOG(Param1$)
+	WriteLog(MainLog, "Script Log: " + Param1$)
 End Function
 
 Function BVM_RUNTIMEERROR(Param1$="")
