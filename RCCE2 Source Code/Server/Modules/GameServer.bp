@@ -1070,6 +1070,7 @@ Function SetArea(A.ActorInstance, Ar.Area, Instance, Waypoint = -1, Portal = 0, 
 
 	; Reset target
 	A\AITarget = Null
+	A\LastMoveUpdate = MilliSecs()
 
 	; Set new position
 	A\DestX# = A\X#
